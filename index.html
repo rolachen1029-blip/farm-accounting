@@ -639,14 +639,11 @@
         const unit = block.querySelector('.item-unit').value;
         const price = parseFloat(block.querySelector('.item-price').value) || 0;
         
-        // 防呆：有數量沒單價，或是全空
-        if (price === 0 && qty > 0) hasError = true;
-        
-        items.push({ itemName, qty, unit, price });
-      });
+        // 取消單價防呆，允許 0 元入帳
+  items.push({ itemName, qty, unit, price });
+});
 
-      if (hasError) return alert('⚠️ 請確保每個品項都有填寫單價！');
-      if (items.length === 0) return alert('⚠️ 至少需要一個品項喔！');
+if (items.length === 0) return alert('⚠️ 至少需要一個品項喔！');
 
       const btn = document.getElementById('submitBtn');
       btn.innerText = '⏳ 資料寫入中...';
