@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>🍻喝啦小記帳🍻</title>
+  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f4f6f8; color: #212121; margin: 0; font-size: 16px; }
     .header-bar { background: #1b5e20; color: #fff; text-align: center; padding: 14px; font-size: 20px; font-weight: bold; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
@@ -231,6 +232,7 @@
 
   <script>
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyd8t8QgF37UptoL06_sEY9CmJc5CbrynrWimh2Oa9RKklu9gf44xtXVvSIi_C5C12KTQ/exec";
+    const LIFF_ID = "2010861312-e5Bjgf0m";
 
     let workerListCache = [], partnerListCache = [], fieldListCache = [];
     let allRecordsCache = [], allWorkLogsCache = [];
@@ -247,17 +249,7 @@
       let parts = s.split('-');
       if (parts.length >= 3) {
         let y = parts[0], m = parts[1].padStart(2, '0'), day = parts[2].padStart(2, '0');
-        return `${y}-${m}-${day}`;
-      }
-      return s;
-    }
-
-    window.onload = function() {
-      const now = new Date();
-      const year = now.getFullYear();
-      const month = String(now.getMonth() + 1).padStart(2, '0');
-      const day = String(now.getDate()).padStart(2, '0');
-      const today = `${year}-${month}-${day}`;
+        return `${y}-${m}-${day}`; } return s; }  window.onload = function() { const now = new Date(); const year = now.getFullYear(); const month = String(now.getMonth() + 1).padStart(2, '0'); const day = String(now.getDate()).padStart(2, '0'); const today = `${year}-${month}-${day}`;
       const firstDayOfMonth = `${year}-${month}-01`;
 
       document.getElementById('recordDate').value = today;
@@ -268,7 +260,19 @@
       resetItemBlocks();
       onRecordTypeChange();
       loadInitData();
+
+      // 初始化 LIFF（若在一般瀏覽器開啟也不會報錯）
+      if (typeof liff !== 'undefined' && LIFF_ID && !LIFF_ID.includes('請填入')) {
+        liff.init({ liffId: LIFF_ID }).catch(err => console.log('LIFF init error:', err));
+      }
     };
+
+    function sendLineReceipt(receiptId, label) {
+      if (receiptId && typeof liff !== 'undefined' && liff.isInClient()) {
+        liff.sendMessages([{ type: 'text', text: `🍻 ${label} #${receiptId}` }])
+          .catch(err => console.log('發送回執失敗:', err));
+      }
+    }
 
     function addMoreItem() {
       const container = document.getElementById('itemListContainer');
@@ -321,15 +325,7 @@
 
       categorySelect.innerHTML = '';
       categoryOptions[type].forEach(cat => {
-        categorySelect.innerHTML += `<option value="${cat}">${cat}</option>`;
-      });
-
-      if (type === '收入') partnerBox.style.display = 'block';
-      else { partnerBox.style.display = 'none'; document.getElementById('recordPartner').value = ''; }
-    }
-
-    function loadInitData() {
-      fetch(`${GAS_API_URL}?action=getInitData`)
+        categorySelect.innerHTML += `<option value="${cat}">${cat}</option>`; });  if (type === '收入') partnerBox.style.display = 'block'; else { partnerBox.style.display = 'none'; document.getElementById('recordPartner').value = ''; } }  function loadInitData() { fetch(`${GAS_API_URL}?action=getInitData`)
         .then(res => res.json())
         .then(data => {
           workerListCache = data.workers || [];
@@ -360,39 +356,7 @@
           const queryPartnerSelect = document.getElementById('queryPartnerSelect');
           queryPartnerSelect.innerHTML = '<option value="">-- 請選擇客戶/廠商/工人 --</option>';
           partnerListCache.forEach(p => queryPartnerSelect.innerHTML += `<option value="${p.name}">🏬 客戶 - ${p.name}</option>`);
-          workerListCache.forEach(w => queryPartnerSelect.innerHTML += `<option value="${w.name}">👷 工人 - ${w.name}</option>`);
-
-          // 👈 新增：更新待定價清單
-          renderPendingPrices();
-
-          if (document.getElementById('tab3').style.display !== 'none') queryPartnerData();
-          if (document.getElementById('tab4').style.display !== 'none') queryMonthlyReport();
-        }).catch(err => alert("⚠️ 連線或讀取失敗，請確認 GAS 網址與網路連線。"));
-    }
-
-    // =========================================================
-    // ⏳ 新增：盤商待定價（單價為 0）清單渲染與一鍵補價
-    // =========================================================
-    function renderPendingPrices() {
-      const section = document.getElementById('pendingPriceSection');
-      const listDiv = document.getElementById('pendingPriceList');
-      const badge = document.getElementById('pendingCountBadge');
-      if (!section || !listDiv) return;
-
-      const pendingItems = allRecordsCache.filter(r =>
-        r.rowIndex &&
-        (String(r.type).trim() === '收入' || String(r.category).trim() === '果實銷售') &&
-        Number(r.qty) > 0 &&
-        (!r.price || Number(r.price) === 0)
-      );
-
-      if (pendingItems.length === 0) {
-        section.style.display = 'none';
-        return;
-      }
-
-      section.style.display = 'block';
-      badge.innerText = `${pendingItems.length} 筆`;
+          workerListCache.forEach(w => queryPartnerSelect.innerHTML += `<option value="${w.name}">👷 工人 - ${w.name}</option>`);  renderPendingPrices();  if (document.getElementById('tab3').style.display !== 'none') queryPartnerData(); if (document.getElementById('tab4').style.display !== 'none') queryMonthlyReport(); }).catch(err => alert("⚠️ 連線或讀取失敗，請確認 GAS 網址與網路連線。")); }  function renderPendingPrices() { const section = document.getElementById('pendingPriceSection'); const listDiv = document.getElementById('pendingPriceList'); const badge = document.getElementById('pendingCountBadge'); if (!section \vert{}\vert{} !listDiv) return;  const pendingItems = allRecordsCache.filter(r => r.rowIndex && (String(r.type).trim() === '收入' \vert{}\vert{} String(r.category).trim() === '果實銷售') && Number(r.qty) > 0 && (!r.price \vert{}\vert{} Number(r.price) === 0) );  if (pendingItems.length === 0) { section.style.display = 'none'; return; }  section.style.display = 'block'; badge.innerText = `${pendingItems.length} 筆`;
       listDiv.innerHTML = '';
 
       pendingItems.forEach(item => {
@@ -404,7 +368,7 @@
               📅 ${normalizeDate(item.date)}｜🏬 ${item.partner || '未填客戶'}
             </div>
             <div style="font-size: 13px; color: #4b5563; margin-top: 3px;">
-              📦 <b>${item.itemName || '果實銷售'}</b>：<span style="color: #d97706; font-weight: bold;">${item.qty} ${item.unit}</span>
+              📦 <b>${item.itemName || '果實銷售'}</b>：<span style="color: #d97706; font-weight: bold;">${item.qty}${item.unit}</span>
               <span style="color: #6b7280;">(${item.field})</span>
             </div>
             ${item.note ? `<div style="font-size: 12px; color: #9ca3af; margin-top: 2px;">📝 備註：${item.note}</div>` : ''}
@@ -426,8 +390,7 @@
       const targetItem = allRecordsCache.find(r => r.rowIndex === rowIndex);
       if (!targetItem) return alert('找不到該筆紀錄，請重新整理頁面。');
 
-      const inputEl = document.getElementById(`newPrice_${rowIndex}`);
-      const btnEl = document.getElementById(`btnPrice_${rowIndex}`);
+      const inputEl = document.getElementById(`newPrice_${rowIndex}`); const btnEl = document.getElementById(`btnPrice_${rowIndex}`);
       const newPrice = parseFloat(inputEl.value);
 
       if (!newPrice || newPrice <= 0) {
@@ -438,27 +401,7 @@
       const itemName = targetItem.itemName || '果實銷售';
       const estimatedTotal = Math.round(qty * newPrice);
 
-      if (!confirm(`確定將「${itemName} (${qty} ${targetItem.unit})」的單價補為 $${newPrice} 元嗎？\n結算總金額將更新為：$${estimatedTotal.toLocaleString()} 元`)) {
-        return;
-      }
-
-      try {
-        inputEl.disabled = true;
-        btnEl.disabled = true;
-        btnEl.innerText = '⏳...';
-
-        const response = await fetch(GAS_API_URL, {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'updatePrice',
-            rowIndex: rowIndex,
-            newPrice: newPrice
-          })
-        });
-        const res = await response.json();
-
-        if (res.status === 'success') {
-          alert(`🎉 補價成功！本筆總金額已更新為 $${res.totalAmount.toLocaleString()} 元`);
+      if (!confirm(`確定將「${itemName} (${qty} ${targetItem.unit})」的單價補為 $${newPrice} 元嗎？\n結算總金額將更新為：$${estimatedTotal.toLocaleString()} 元`)) { return; }  try { inputEl.disabled = true; btnEl.disabled = true; btnEl.innerText = '⏳...';  const response = await fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({ action: 'updatePrice', rowIndex: rowIndex, newPrice: newPrice }) }); const res = await response.json();  if (res.status === 'success') { alert(`🎉 補價成功！本筆總金額已更新為 $${res.totalAmount.toLocaleString()} 元`);
           loadInitData();
         } else {
           alert('❌ 更新失敗：' + (res.message || '未知錯誤'));
@@ -505,7 +448,6 @@
       document.getElementById('showDailyWage').innerText = (hours * wage).toLocaleString();
     }
 
-    // 🌟 計算對單一廠商的果實總重量
     function queryPartnerData() {
       const targetPartner = document.getElementById('queryPartnerSelect').value;
       const targetField = document.getElementById('queryPartnerField').value;
@@ -527,7 +469,7 @@
       }
 
       let incomeSum = 0, expenseSum = 0, html = '';
-      let fruitQty = {}; // 追蹤果實數量
+      let fruitQty = {};
 
       filteredRecords.forEach(r => {
         const amt = parseFloat(r.totalAmount) || (parseFloat(r.price) * parseFloat(r.qty)) || 0;
@@ -536,23 +478,20 @@
         
         if (rType === '收入') {
           incomeSum += amt;
-          // 加總果實重量
           if (r.category === '果實銷售') {
             let u = String(r.unit).trim() || '斤';
             fruitQty[u] = (fruitQty[u] || 0) + (parseFloat(r.qty) || 0);
           }
 
           html += `<div class="list-item-card">
-            <div style="font-size:12px; color:#777;">📅 ${rDate} | 🌱 ${r.field}</div>
-            <div style="font-weight:bold; font-size:15px; margin:2px 0;">${r.category} - ${r.itemName || '果實銷售'} (${r.qty} ${r.unit} × $${r.price})</div>
-            <div style="color:#2e7d32; font-weight:bold;">🟢 收入：+$${amt.toLocaleString()} 元</div>
+            <div style="font-size:12px; color:#777;">📅 ${rDate} \vert{} 🌱 ${r.field}</div>
+            <div style="font-weight:bold; font-size:15px; margin:2px 0;">${r.category} -${r.itemName || '果實銷售'} (${r.qty}${r.unit} × $${r.price})</div> <div style="color:#2e7d32; font-weight:bold;">🟢 收入：+$${amt.toLocaleString()} 元</div>
           </div>`;
         } else {
           expenseSum += amt;
           html += `<div class="list-item-card">
-            <div style="font-size:12px; color:#777;">📅 ${rDate} | 🌱 ${r.field}</div>
-            <div style="font-weight:bold; font-size:15px; margin:2px 0;">${r.category} - ${r.itemName || '一般資材'} (${r.qty} ${r.unit} × $${r.price})</div>
-            <div style="color:#c62828; font-weight:bold;">🔴 支出：-$${amt.toLocaleString()} 元</div>
+            <div style="font-size:12px; color:#777;">📅 ${rDate} \vert{} 🌱 ${r.field}</div>
+            <div style="font-weight:bold; font-size:15px; margin:2px 0;">${r.category} -${r.itemName || '一般資材'} (${r.qty}${r.unit} × $${r.price})</div> <div style="color:#c62828; font-weight:bold;">🔴 支出：-$${amt.toLocaleString()} 元</div>
           </div>`;
         }
       });
@@ -562,241 +501,5 @@
         const wDate = normalizeDate(w.date);
         expenseSum += amt;
         html += `<div class="list-item-card">
-          <div style="font-size:12px; color:#777;">📅 ${wDate} | 🌱 ${w.field}</div>
-          <div style="font-weight:bold; font-size:15px; margin:2px 0;">👷 點工 - ${w.taskDetail || '農事'} (${w.hours}小時 × $${w.hourlyWage})</div>
-          <div style="color:#c62828; font-weight:bold;">🔴 工資支出：-$${amt.toLocaleString()} 元</div>
-        </div>`;
-      });
-
-      const netTotal = incomeSum - expenseSum;
-      document.getElementById('partnerTotalCount').innerText = filteredRecords.length + filteredWorkLogs.length;
-      document.getElementById('partnerIncomeSum').innerText = incomeSum.toLocaleString();
-      document.getElementById('partnerExpenseSum').innerText = expenseSum.toLocaleString();
-      
-      // 顯示果實總量
-      let fruitQtyStr = Object.entries(fruitQty).map(([u, q]) => `${q} ${u}`).join(' / ');
-      document.getElementById('partnerFruitWeight').innerText = fruitQtyStr || '0 斤';
-
-      const netElem = document.getElementById('partnerNetTotal');
-      if (netTotal >= 0) { netElem.style.color = '#2e7d32'; netElem.innerText = '+$' + netTotal.toLocaleString(); } 
-      else { netElem.style.color = '#c62828'; netElem.innerText = '-$' + Math.abs(netTotal).toLocaleString(); }
-
-      summaryBox.style.display = 'block';
-      listDiv.innerHTML = (filteredRecords.length > 0 || filteredWorkLogs.length > 0) ? html : '<p style="text-align:center; color:#888;">該對象尚無交易或點工紀錄</p>';
-    }
-
-    // 🌟 計算所有客戶果實重量排行
-    function queryMonthlyReport() {
-      const startStr = document.getElementById('reportStartDate').value;
-      const endStr = document.getElementById('reportEndDate').value;
-      const targetField = document.getElementById('reportFieldSelect').value;
-      if (!startStr || !endStr) return;
-
-      let incomeSum = 0, expenseSum = 0, wageSum = 0;
-      let customerFruitQty = {}; 
-      let totalFruitQty = {};
-
-      allRecordsCache.forEach(r => {
-        const rDate = normalizeDate(r.date);
-        const rType = String(r.type).trim();
-        if (rDate >= startStr && rDate <= endStr) {
-          if (!targetField || String(r.field).trim() === String(targetField).trim()) {
-            const amt = parseFloat(r.totalAmount) || (parseFloat(r.price) * parseFloat(r.qty)) || 0;
-            if (rType === '收入') {
-              incomeSum += amt;
-              // 分類計算各客戶拿的斤數
-              if (r.category === '果實銷售') {
-                let p = String(r.partner).trim() || '未指定客戶';
-                let u = String(r.unit).trim() || '斤';
-                let q = parseFloat(r.qty) || 0;
-                
-                if (!customerFruitQty[p]) customerFruitQty[p] = {};
-                customerFruitQty[p][u] = (customerFruitQty[p][u] || 0) + q;
-                totalFruitQty[u] = (totalFruitQty[u] || 0) + q;
-              }
-            }
-            else if (rType === '支出') {
-              expenseSum += amt;
-            }
-          }
-        }
-      });
-
-      allWorkLogsCache.forEach(w => {
-        const wDate = normalizeDate(w.date);
-        if (wDate >= startStr && wDate <= endStr) {
-          if (!targetField || String(w.field).trim() === String(targetField).trim()) {
-            wageSum += parseFloat(w.dailyWage) || (parseFloat(w.hours) * parseFloat(w.hourlyWage)) || 0;
-          }
-        }
-      });
-
-      const netProfit = incomeSum - expenseSum - wageSum;
-      document.getElementById('monthIncome').innerText = incomeSum.toLocaleString();
-      document.getElementById('monthExpense').innerText = expenseSum.toLocaleString();
-      document.getElementById('monthWages').innerText = wageSum.toLocaleString();
-      
-      const netElem = document.getElementById('monthNetProfit');
-      netElem.innerText = (netProfit >= 0 ? '+$' : '-$') + Math.abs(netProfit).toLocaleString();
-      netElem.style.color = netProfit >= 0 ? '#1b5e20' : '#c62828';
-
-      // 產生各客戶果實統計畫面
-      let fruitHtml = '';
-      for (const [partner, units] of Object.entries(customerFruitQty)) {
-        let unitStr = Object.entries(units).map(([u, q]) => `${q} ${u}`).join(' / ');
-        fruitHtml += `<div style="padding: 6px 0; border-bottom: 1px dashed #ffcc80;">🏬 <b>${partner}</b>：${unitStr}</div>`;
-      }
-      if (!fruitHtml) fruitHtml = '<div style="color:#888;">此區間無果實銷售紀錄</div>';
-      
-      let totalFruitStr = Object.entries(totalFruitQty).map(([u, q]) => `${q} ${u}`).join(' / ');
-      if (totalFruitStr) fruitHtml += `<div style="padding-top: 8px; font-weight: bold; color: #d84315;">📈 總計出貨：${totalFruitStr}</div>`;
-      
-      document.getElementById('customerFruitList').innerHTML = fruitHtml;
-
-      filterReportDetails(currentDetailFilter);
-    }
-
-    function filterReportDetails(type) {
-      currentDetailFilter = type;
-      ['ALL', 'Income', 'Expense', 'Wage'].forEach(t => {
-        const btn = document.getElementById('btnDetail' + t);
-        if (btn) btn.classList.remove('active');
-      });
-      if (type === 'ALL') document.getElementById('btnDetailALL').classList.add('active');
-      if (type === '收入') document.getElementById('btnDetailIncome').classList.add('active');
-      if (type === '支出') document.getElementById('btnDetailExpense').classList.add('active');
-      if (type === '工資') document.getElementById('btnDetailWage').classList.add('active');
-
-      const startStr = document.getElementById('reportStartDate').value;
-      const endStr = document.getElementById('reportEndDate').value;
-      const targetField = document.getElementById('reportFieldSelect').value;
-      const listDiv = document.getElementById('reportDetailList');
-      let html = '';
-
-      if (type === 'ALL' || type === '收入' || type === '支出') {
-        allRecordsCache.forEach(r => {
-          const rDate = normalizeDate(r.date);
-          const rType = String(r.type).trim();
-          if (rDate >= startStr && rDate <= endStr && (!targetField || String(r.field).trim() === String(targetField).trim())) {
-            if (type === 'ALL' || rType === type) {
-              const isInc = rType === '收入';
-              const amt = parseFloat(r.totalAmount) || (parseFloat(r.price) * parseFloat(r.qty)) || 0;
-              html += `<div class="list-item-card">
-                <div style="font-size:12px; color:#777;">📅 ${rDate} | 🌱 ${r.field} ${r.partner ? '| 🏬 ' + r.partner : ''}</div>
-                <div style="font-weight:bold; font-size:15px; margin:2px 0;">${r.category} - ${r.itemName || '項目'} (${r.qty} ${r.unit} × $${r.price})</div>
-                <div style="color:${isInc ? '#2e7d32' : '#c62828'}; font-weight:bold;">${isInc ? '🟢 收入' : '🔴 支出'}：${isInc ? '+' : '-'}$${amt.toLocaleString()} 元</div>
-              </div>`;
-            }
-          }
-        });
-      }
-
-      if (type === 'ALL' || type === '工資') {
-        allWorkLogsCache.forEach(w => {
-          const wDate = normalizeDate(w.date);
-          if (wDate >= startStr && wDate <= endStr && (!targetField || String(w.field).trim() === String(targetField).trim())) {
-            const wage = parseFloat(w.dailyWage) || (parseFloat(w.hours) * parseFloat(w.hourlyWage)) || 0;
-            html += `<div class="list-item-card">
-              <div style="font-size:12px; color:#777;">📅 ${wDate} | 🌱 ${w.field}</div>
-              <div style="font-weight:bold; font-size:15px; margin:2px 0;">👷 工人：${w.workerName} (${w.taskDetail || '點工'})</div>
-              <div style="color:#1565c0; font-weight:bold;">🔵 工資支出：-$${wage.toLocaleString()} 元 (${w.hours}小時)</div>
-            </div>`;
-          }
-        });
-      }
-
-      listDiv.innerHTML = html || '<p style="text-align:center; color:#888;">該區間與條件下無紀錄</p>';
-    }
-
-    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
-    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-
-    function submitNewWorker() {
-      const name = document.getElementById('newWorkerName').value.trim();
-      const wage = document.getElementById('newWorkerWage').value.trim();
-      if (!name) return alert('請輸入工人姓名！');
-      fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({ action: 'addWorker', workerName: name, defaultWage: wage }) }).then(() => {
-        alert('成功新增工人：' + name); closeModal('modalAddWorker'); document.getElementById('newWorkerName').value = ''; loadInitData();
-      });
-    }
-
-    function submitNewPartner() {
-      const name = document.getElementById('newPartnerName').value.trim();
-      const category = document.getElementById('newPartnerCategory').value;
-      if (!name) return alert('請輸入名稱！');
-      fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({ action: 'addPartner', partnerName: name, category: category }) }).then(() => {
-        alert('成功新增客戶：' + name); closeModal('modalAddPartner'); document.getElementById('newPartnerName').value = ''; loadInitData();
-      });
-    }
-
-    function submitNewField() {
-      const name = document.getElementById('newFieldName').value.trim();
-      if (!name) return alert('請輸入田區名稱！');
-      fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({ action: 'addField', fieldName: name }) }).then(() => {
-        alert('成功新增田區：' + name); closeModal('modalAddField'); document.getElementById('newFieldName').value = ''; loadInitData();
-      });
-    }
-
-    function submitRecord() {
-      const date = document.getElementById('recordDate').value;
-      const type = document.getElementById('recordType').value;
-      const partner = document.getElementById('recordPartner').value;
-      const category = document.getElementById('recordCategory').value;
-      const field = document.getElementById('recordField').value;
-      const note = document.getElementById('recordNote').value.trim();
-
-      if (!date) return alert('請填寫交易日期！');
-
-      const items = [];
-      document.querySelectorAll('.item-block').forEach(block => {
-        const itemName = block.querySelector('.item-name').value.trim();
-        const qty = parseFloat(block.querySelector('.item-qty').value) || 0;
-        const unit = block.querySelector('.item-unit').value;
-        const price = parseFloat(block.querySelector('.item-price').value) || 0;
-        
-        // 取消單價防呆，允許 0 元入帳
-        items.push({ itemName, qty, unit, price });
-      });
-
-      if (items.length === 0) return alert('⚠️ 至少需要一個品項喔！');
-
-      const btn = document.getElementById('submitBtn');
-      btn.innerText = '⏳ 資料寫入中...';
-      btn.disabled = true;
-
-      fetch(GAS_API_URL, {
-        method: 'POST',
-        body: JSON.stringify({
-          action: 'addRecord', 
-          date: date, 
-          type: type,
-          partner: partner, 
-          category: category,
-          field: field, 
-          note: note,
-          items: items
-        })
-      }).then(res => res.json()).then(data => {
-        alert('🎉 記帳成功！總金額：$' + data.totalAmount + ' 元');
-        resetItemBlocks();
-        document.getElementById('recordNote').value = '';
-        loadInitData();
-      }).finally(() => {
-        btn.innerText = '🚀 送出整批記帳';
-        btn.disabled = false;
-      });
-    }
-
-    function submitWorkLog() {
-      const date = document.getElementById('workLogDate').value, workerName = document.getElementById('workLogWorker').value, hours = document.getElementById('workLogHours').value, hourlyWage = document.getElementById('workLogHourlyWage').value;
-      if (!date || !workerName || !hours) return alert('請填寫完整點工資訊！');
-      fetch(GAS_API_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'addWorkLog', date: date, workerName: workerName, field: document.getElementById('workLogField').value, taskDetail: document.getElementById('workLogTask').value, hours: hours, hourlyWage: hourlyWage })
-      }).then(() => {
-        alert(`🎉 成功紀錄 ${workerName} 點工！當日工資：$` + (hours * hourlyWage) + ' 元'); document.getElementById('workLogTask').value = ''; loadInitData();
-      });
-    }
-  </script>
-</body>
-</html>
+          <div style="font-size:12px; color:#777;">📅 ${wDate} \vert{} 🌱 ${w.field}</div>
+          <div style="font-weight:bold; font-size:15px; margin:2px 0;">👷 點工 - ${w.taskDetail \vert{}\vert{} '農事'} (${w.hours}小時 × $${w.hourlyWage})</div> <div style="color:#c62828; font-weight:bold;">🔴 工資支出：-$${amt.to
