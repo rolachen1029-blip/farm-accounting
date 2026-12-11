@@ -20,7 +20,7 @@
     .btn-submit { background: #2e7d32; color: #fff; border: none; font-weight: bold; margin-top: 20px; font-size: 17px; padding: 12px; border-radius: 8px; width: 100%; box-shadow: 0 4px 8px rgba(46,125,50,0.3); cursor: pointer; }
     .btn-add-modal { background: none; border: none; color: #2e7d32; font-weight: bold; font-size: 14px; cursor: pointer; padding: 0; }
     
-    .filter-btn { padding: 8px 12px; border: 1px solid #2e7d32; border-radius: 20px; background: #fff; color: #2e7d32; font-weight: bold; cursor: pointer; font-size: 13px; }
+    .filter-btn { padding: 8px 12px; border: 1px solid #2e7d32; border-radius: 20px; background: #fff; color: #2e7d32; font-weight: bold; cursor: pointer; font-size: 13px; white-space: nowrap; }
     .filter-btn.active { background: #2e7d32; color: #fff; }
 
     .list-item-card { border-bottom: 1px solid #eee; padding: 10px 0; font-size: 14px; }
@@ -28,6 +28,25 @@
     
     .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9999; justify-content: center; align-items: center; }
     .modal-box { background: #fff; padding: 20px; border-radius: 12px; width: 85%; max-width: 320px; text-align: center; }
+
+    /* 📦 品項查詢專區樣式 */
+    .iq-search-row { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+    .iq-search-row input { flex: 1; margin-top: 0; border-color: #2e7d32; }
+    .iq-btn-clear { background: #eceff1; color: #455a64; border: none; border-radius: 8px; padding: 11px 12px; font-weight: bold; font-size: 14px; cursor: pointer; white-space: nowrap; }
+    .iq-tags { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0 2px; }
+    .iq-tag-chip { background: #f1f8e9; color: #1b5e20; border: 1px solid #a5d6a7; border-radius: 16px; padding: 5px 11px; font-size: 13px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+    .iq-kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+    .iq-kpi { background: #f8f9fa; border: 1.5px solid #e0e0e0; border-radius: 10px; padding: 10px 12px; }
+    .iq-kpi.green { background: #e8f5e9; border-color: #a5d6a7; }
+    .iq-kpi.orange { background: #fff3e0; border-color: #ffcc80; }
+    .iq-kpi-label { font-size: 12px; color: #555; font-weight: bold; }
+    .iq-kpi-val { font-size: 20px; font-weight: bold; color: #1b5e20; margin-top: 2px; }
+    .iq-kpi.orange .iq-kpi-val { color: #d84315; }
+    .iq-unit-box { background: #e3f2fd; border: 1.5px solid #90caf9; border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 14px; color: #0d47a1; }
+    .iq-group-card { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border: 1.5px solid #e0e0e0; border-radius: 10px; margin-bottom: 8px; background: #fff; cursor: pointer; }
+    .iq-group-card:active { background: #f1f8e9; }
+    .iq-badge-in { background: #e8f5e9; color: #2e7d32; padding: 2px 7px; border-radius: 8px; font-size: 11px; font-weight: bold; margin-left: 4px; }
+    .iq-badge-out { background: #ffebee; color: #c62828; padding: 2px 7px; border-radius: 8px; font-size: 11px; font-weight: bold; margin-left: 4px; }
   </style>
 </head>
 <body>
@@ -39,6 +58,7 @@
     <button id="btnTab2" class="tab-btn" onclick="switchTab('tab2')">⏱️ 工時點工</button>
     <button id="btnTab3" class="tab-btn" onclick="switchTab('tab3')">🔍 廠商對帳</button>
     <button id="btnTab4" class="tab-btn" onclick="switchTab('tab4')">📊 統計報表</button>
+    <button id="btnTab5" class="tab-btn" onclick="switchTab('tab5')">📦 品項查詢</button>
   </div>
 
   <!-- 頁面 1：每日記帳 -->
@@ -188,6 +208,80 @@
     <div id="reportDetailList" style="margin-top: 15px;"></div>
   </div>
 
+  <!-- 頁面 5：📦 品項查詢與統計（即時前端篩選） -->
+  <div id="tab5" class="card" style="display:none;">
+    <h3 style="margin-top:0; color:#2e7d32;">📦 品項名稱查詢與統計</h3>
+
+    <label style="margin-top:4px;">🔍 輸入品項關鍵字（支援模糊搜尋）：</label>
+    <div class="iq-search-row">
+      <input type="text" id="iqKeyword" placeholder="例：肥料、紙箱、番茄..." oninput="queryItemStats()">
+      <button type="button" class="iq-btn-clear" onclick="clearItemQuery()">清除</button>
+    </div>
+
+    <!-- 常用歷史品項快選 -->
+    <div id="iqHotTags" class="iq-tags"></div>
+
+    <!-- 快捷期間 -->
+    <div style="display: flex; gap: 6px; margin-top: 10px;">
+      <button type="button" class="filter-btn active" id="iqRangeMonth" onclick="setIqDateRange('month')">本月</button>
+      <button type="button" class="filter-btn" id="iqRangeYear" onclick="setIqDateRange('year')">今年</button>
+      <button type="button" class="filter-btn" id="iqRangeAll" onclick="setIqDateRange('all')">全部期間</button>
+    </div>
+
+    <div style="display: flex; gap: 8px; margin-top: 8px;">
+      <div style="flex: 1;">
+        <label style="margin-top:0; font-size:13px;">📅 開始日期：</label>
+        <input type="date" id="iqStartDate" onchange="onIqManualDateChange()">
+      </div>
+      <div style="flex: 1;">
+        <label style="margin-top:0; font-size:13px;">📅 結束日期：</label>
+        <input type="date" id="iqEndDate" onchange="onIqManualDateChange()">
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 8px; margin-top: 8px;">
+      <div style="flex: 1;">
+        <label style="margin-top:0; font-size:13px;">⇄ 交易類型：</label>
+        <select id="iqTypeSelect" onchange="queryItemStats()">
+          <option value="ALL">全部類型</option>
+          <option value="支出">🔴 僅看支出</option>
+          <option value="收入">🟢 僅看收入</option>
+        </select>
+      </div>
+      <div style="flex: 1;">
+        <label style="margin-top:0; font-size:13px;">🌱 工作田區：</label>
+        <select id="iqFieldSelect" onchange="queryItemStats()">
+          <option value="">-- 所有田區 --</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 統計摘要卡 -->
+    <div class="iq-kpi-grid">
+      <div class="iq-kpi green">
+        <div class="iq-kpi-label">📋 符合筆數</div>
+        <div class="iq-kpi-val" id="iqCount">0 筆</div>
+      </div>
+      <div class="iq-kpi orange">
+        <div class="iq-kpi-label">💵 累計總金額</div>
+        <div class="iq-kpi-val" id="iqTotalAmount">$0</div>
+        <div id="iqAmountSplit" style="font-size:11px; color:#666; margin-top:2px;"></div>
+      </div>
+    </div>
+
+    <div class="iq-unit-box">
+      <b>📦 累計總數量：</b><span id="iqTotalUnits">無符合資料</span>
+    </div>
+
+    <!-- 各品項分組小計 -->
+    <h4 style="margin:16px 0 8px 0; color:#1b5e20;">📊 各品項統計小計（點擊可聚焦查看）</h4>
+    <div id="iqGroupList"></div>
+
+    <!-- 符合條件之明細 -->
+    <h4 style="margin:16px 0 8px 0; color:#333;">📝 交易明細</h4>
+    <div id="iqDetailList"></div>
+  </div>
+
   <!-- 彈窗區 -->
   <div id="modalAddWorker" class="modal-overlay">
     <div class="modal-box">
@@ -242,6 +336,20 @@
       "收入": ["果實銷售", "政府補助/獎勵金", "其他收入"]
     };
 
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function roundQty(num) {
+      return Math.round((Number(num) || 0) * 100) / 100;
+    }
+
     function normalizeDate(d) {
       if (!d) return '';
       let s = String(d).trim().replace(/\//g, '-').split('T')[0].split(' ')[0];
@@ -265,6 +373,8 @@
       document.getElementById('workLogDate').value = today;
       document.getElementById('reportStartDate').value = firstDayOfMonth;
       document.getElementById('reportEndDate').value = today;
+      document.getElementById('iqStartDate').value = firstDayOfMonth;
+      document.getElementById('iqEndDate').value = today;
 
       resetItemBlocks();
       onRecordTypeChange();
@@ -360,6 +470,7 @@
           document.getElementById('workLogField').innerHTML = fieldFormHtml;
           document.getElementById('queryPartnerField').innerHTML = fieldOptionHtml;
           document.getElementById('reportFieldSelect').innerHTML = fieldOptionHtml;
+          document.getElementById('iqFieldSelect').innerHTML = fieldOptionHtml;
 
           const workerSelect = document.getElementById('workLogWorker');
           workerSelect.innerHTML = '<option value="">-- 請選擇工人 --</option>';
@@ -375,9 +486,11 @@
           workerListCache.forEach(w => queryPartnerSelect.innerHTML += `<option value="${w.name}">👷 工人 - ${w.name}</option>`);
 
           renderPendingPrices();
+          renderIqHotTags();
 
           if (document.getElementById('tab3').style.display !== 'none') queryPartnerData();
           if (document.getElementById('tab4').style.display !== 'none') queryMonthlyReport();
+          if (document.getElementById('tab5').style.display !== 'none') queryItemStats();
         }).catch(err => alert("⚠️ 連線或讀取失敗，請確認 GAS 網址與網路連線。"));
     }
 
@@ -483,12 +596,13 @@
     }
 
     function switchTab(tabId) {
-      ['tab1', 'tab2', 'tab3', 'tab4'].forEach(id => document.getElementById(id).style.display = 'none');
-      ['btnTab1', 'btnTab2', 'btnTab3', 'btnTab4'].forEach(id => document.getElementById(id).classList.remove('active'));
+      ['tab1', 'tab2', 'tab3', 'tab4', 'tab5'].forEach(id => document.getElementById(id).style.display = 'none');
+      ['btnTab1', 'btnTab2', 'btnTab3', 'btnTab4', 'btnTab5'].forEach(id => document.getElementById(id).classList.remove('active'));
       document.getElementById(tabId).style.display = 'block';
       document.getElementById('btn' + tabId.charAt(0).toUpperCase() + tabId.slice(1)).classList.add('active');
       if (tabId === 'tab3') queryPartnerData();
       if (tabId === 'tab4') queryMonthlyReport();
+      if (tabId === 'tab5') { renderIqHotTags(); queryItemStats(); }
     }
 
     function calcRecordTotal() {
@@ -708,6 +822,190 @@
       }
 
       listDiv.innerHTML = html || '<p style="text-align:center; color:#888;">該區間與條件下無紀錄</p>';
+    }
+
+    // =========================================================
+    // 📦 品項名稱查詢與統計邏輯（純前端即時運算）
+    // =========================================================
+    function renderIqHotTags() {
+      const wrap = document.getElementById('iqHotTags');
+      if (!wrap) return;
+      const freq = {};
+      allRecordsCache.forEach(r => {
+        const name = String(r.itemName || '').trim();
+        if (name) freq[name] = (freq[name] || 0) + 1;
+      });
+      const topNames = Object.entries(freq)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 12)
+        .map(([n]) => n);
+
+      if (topNames.length === 0) {
+        wrap.innerHTML = '';
+        return;
+      }
+      wrap.innerHTML = topNames.map(name =>
+        `<button type="button" class="iq-tag-chip" data-name="${escapeHtml(name)}" onclick="pickIqTag(this)">${escapeHtml(name)}</button>`
+      ).join('');
+    }
+
+    function pickIqTag(btn) {
+      document.getElementById('iqKeyword').value = btn.getAttribute('data-name') || '';
+      queryItemStats();
+    }
+
+    function clearItemQuery() {
+      document.getElementById('iqKeyword').value = '';
+      queryItemStats();
+    }
+
+    function setIqDateRange(mode) {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const today = `${yyyy}-${mm}-${dd}`;
+
+      ['iqRangeMonth', 'iqRangeYear', 'iqRangeAll'].forEach(id => {
+        document.getElementById(id).classList.remove('active');
+      });
+
+      if (mode === 'month') {
+        document.getElementById('iqStartDate').value = `${yyyy}-${mm}-01`;
+        document.getElementById('iqEndDate').value = today;
+        document.getElementById('iqRangeMonth').classList.add('active');
+      } else if (mode === 'year') {
+        document.getElementById('iqStartDate').value = `${yyyy}-01-01`;
+        document.getElementById('iqEndDate').value = today;
+        document.getElementById('iqRangeYear').classList.add('active');
+      } else {
+        document.getElementById('iqStartDate').value = '';
+        document.getElementById('iqEndDate').value = '';
+        document.getElementById('iqRangeAll').classList.add('active');
+      }
+      queryItemStats();
+    }
+
+    function onIqManualDateChange() {
+      ['iqRangeMonth', 'iqRangeYear', 'iqRangeAll'].forEach(id => {
+        document.getElementById(id).classList.remove('active');
+      });
+      queryItemStats();
+    }
+
+    function queryItemStats() {
+      const kw = (document.getElementById('iqKeyword').value || '').trim().toLowerCase();
+      const startStr = document.getElementById('iqStartDate').value;
+      const endStr = document.getElementById('iqEndDate').value;
+      const typeFilter = document.getElementById('iqTypeSelect').value;
+      const fieldFilter = document.getElementById('iqFieldSelect').value;
+
+      const filtered = allRecordsCache.filter(r => {
+        const rDate = normalizeDate(r.date);
+        const rType = String(r.type || '').trim();
+        const rField = String(r.field || '').trim();
+        const rName = String(r.itemName || '').trim();
+
+        const matchKw = !kw || rName.toLowerCase().includes(kw);
+        const matchStart = !startStr || (rDate && rDate >= startStr);
+        const matchEnd = !endStr || (rDate && rDate <= endStr);
+        const matchType = (typeFilter === 'ALL') || (rType === typeFilter);
+        const matchField = !fieldFilter || (rField === fieldFilter);
+        return matchKw && matchStart && matchEnd && matchType && matchField;
+      });
+
+      let totalAmount = 0, incomeSum = 0, expenseSum = 0;
+      const unitTotals = {};
+      const groupMap = {};
+
+      filtered.forEach(r => {
+        const rType = String(r.type || '').trim() || '支出';
+        const displayName = String(r.itemName || '').trim() || r.category || '未命名品項';
+        const qty = parseFloat(r.qty) || 0;
+        const unit = String(r.unit || '').trim() || '個';
+        const amt = parseFloat(r.totalAmount) || (parseFloat(r.price) * qty) || 0;
+
+        totalAmount += amt;
+        if (rType === '收入') incomeSum += amt;
+        else expenseSum += amt;
+
+        unitTotals[unit] = (unitTotals[unit] || 0) + qty;
+
+        const gKey = `${displayName}|||${rType}|||${unit}`;
+        if (!groupMap[gKey]) {
+          groupMap[gKey] = { itemName: displayName, type: rType, unit: unit, count: 0, totalQty: 0, totalAmount: 0 };
+        }
+        groupMap[gKey].count += 1;
+        groupMap[gKey].totalQty += qty;
+        groupMap[gKey].totalAmount += amt;
+      });
+
+      document.getElementById('iqCount').innerText = `${filtered.length} 筆`;
+      document.getElementById('iqTotalAmount').innerText = `$${Math.round(totalAmount).toLocaleString()}`;
+
+      const splitEl = document.getElementById('iqAmountSplit');
+      if (incomeSum > 0 && expenseSum > 0) {
+        splitEl.innerText = `收入 $${Math.round(incomeSum).toLocaleString()} / 支出 $${Math.round(expenseSum).toLocaleString()}`;
+      } else {
+        splitEl.innerText = '';
+      }
+
+      const unitEntries = Object.entries(unitTotals);
+      document.getElementById('iqTotalUnits').innerText = unitEntries.length === 0
+        ? '無符合資料'
+        : unitEntries.map(([u, q]) => `${roundQty(q)} ${u}`).join('、');
+
+      const groups = Object.values(groupMap).sort((a, b) => b.totalAmount - a.totalAmount);
+      const groupDiv = document.getElementById('iqGroupList');
+      if (groups.length === 0) {
+        groupDiv.innerHTML = '<p style="text-align:center; color:#888; padding:10px 0;">查無符合條件的品項</p>';
+      } else {
+        groupDiv.innerHTML = groups.map(g => {
+          const isInc = g.type === '收入';
+          return `
+            <div class="iq-group-card" data-name="${escapeHtml(g.itemName)}" onclick="pickIqTag(this)">
+              <div>
+                <div style="font-weight:bold; font-size:15px;">
+                  ${escapeHtml(g.itemName)}
+                  <span class="${isInc ? 'iq-badge-in' : 'iq-badge-out'}">${escapeHtml(g.type)}</span>
+                </div>
+                <div style="font-size:13px; color:#555; margin-top:3px;">
+                  共 ${g.count} 筆 ｜ 累計 <b>${roundQty(g.totalQty)} ${escapeHtml(g.unit)}</b>
+                </div>
+              </div>
+              <div style="font-size:16px; font-weight:bold; color:${isInc ? '#2e7d32' : '#c62828'}; white-space:nowrap;">
+                $${Math.round(g.totalAmount).toLocaleString()}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const detailDiv = document.getElementById('iqDetailList');
+      if (filtered.length === 0) {
+        detailDiv.innerHTML = '<p style="text-align:center; color:#888; padding:10px 0;">無交易明細</p>';
+      } else {
+        const sortedDetails = [...filtered].sort((a, b) => normalizeDate(b.date).localeCompare(normalizeDate(a.date)));
+        const displayRows = sortedDetails.slice(0, 100);
+        let html = displayRows.map(r => {
+          const rDate = normalizeDate(r.date);
+          const isInc = String(r.type).trim() === '收入';
+          const amt = parseFloat(r.totalAmount) || (parseFloat(r.price) * parseFloat(r.qty)) || 0;
+          return `
+            <div class="list-item-card">
+              <div style="font-size:12px; color:#777;">📅 ${escapeHtml(rDate)} | 🌱 ${escapeHtml(r.field)}${r.partner ? ' | 🏬 ' + escapeHtml(r.partner) : ''}</div>
+              <div style="font-weight:bold; font-size:15px; margin:2px 0;">${escapeHtml(r.category)} - ${escapeHtml(r.itemName || '未命名品項')} (${roundQty(r.qty)} ${escapeHtml(r.unit)} × $${r.price})</div>
+              <div style="color:${isInc ? '#2e7d32' : '#c62828'}; font-weight:bold;">${isInc ? '🟢 收入' : '🔴 支出'}：${isInc ? '+' : '-'}$${Math.round(amt).toLocaleString()} 元</div>
+              ${r.note ? `<div style="font-size:12px; color:#888; margin-top:2px;">📝 備註：${escapeHtml(r.note)}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        if (sortedDetails.length > 100) {
+          html += `<p style="text-align:center; color:#888; font-size:13px;">僅顯示最新 100 筆（共 ${sortedDetails.length} 筆），可縮小日期區間查看</p>`;
+        }
+        detailDiv.innerHTML = html;
+      }
     }
 
     function openModal(id) { document.getElementById(id).style.display = 'flex'; }
