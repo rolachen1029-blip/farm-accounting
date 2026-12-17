@@ -1,1104 +1,739 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🍻喝啦小記帳🍻</title>
-  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f4f6f8; color: #212121; margin: 0; font-size: 16px; }
-    .header-bar { background: #1b5e20; color: #fff; text-align: center; padding: 14px; font-size: 20px; font-weight: bold; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
-    
-    .nav-tabs { display: flex; background: #fff; border-bottom: 3px solid #2e7d32; overflow-x: auto; }
-    .tab-btn { flex: 1; padding: 12px 6px; text-align: center; font-weight: bold; border: none; background: none; font-size: 14px; color: #666; cursor: pointer; white-space: nowrap; }
-    .tab-btn.active { background: #2e7d32; color: #fff; }
-    
-    .card { background: #fff; padding: 18px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin: 12px; }
-    label { font-weight: bold; margin-top: 14px; display: block; color: #1b5e20; font-size: 15px; }
-    select, input[type="date"], input[type="number"], input[type="text"] { width: 100%; padding: 10px; margin-top: 5px; border-radius: 8px; border: 2px solid #b0bec5; font-size: 16px; background: #fff; box-sizing: border-box; }
-    
-    .btn-submit { background: #2e7d32; color: #fff; border: none; font-weight: bold; margin-top: 20px; font-size: 17px; padding: 12px; border-radius: 8px; width: 100%; box-shadow: 0 4px 8px rgba(46,125,50,0.3); cursor: pointer; }
-    .btn-add-modal { background: none; border: none; color: #2e7d32; font-weight: bold; font-size: 14px; cursor: pointer; padding: 0; }
-    
-    .filter-btn { padding: 8px 12px; border: 1px solid #2e7d32; border-radius: 20px; background: #fff; color: #2e7d32; font-weight: bold; cursor: pointer; font-size: 13px; white-space: nowrap; }
-    .filter-btn.active { background: #2e7d32; color: #fff; }
-
-    .list-item-card { border-bottom: 1px solid #eee; padding: 10px 0; font-size: 14px; }
-    .list-item-card:last-child { border-bottom: none; }
-    
-    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9999; justify-content: center; align-items: center; }
-    .modal-box { background: #fff; padding: 20px; border-radius: 12px; width: 85%; max-width: 320px; text-align: center; }
-
-    /* 📦 品項查詢專區樣式 */
-    .iq-search-row { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
-    .iq-search-row input { flex: 1; margin-top: 0; border-color: #2e7d32; }
-    .iq-btn-clear { background: #eceff1; color: #455a64; border: none; border-radius: 8px; padding: 11px 12px; font-weight: bold; font-size: 14px; cursor: pointer; white-space: nowrap; }
-    .iq-tags { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0 2px; }
-    .iq-tag-chip { background: #f1f8e9; color: #1b5e20; border: 1px solid #a5d6a7; border-radius: 16px; padding: 5px 11px; font-size: 13px; font-weight: bold; cursor: pointer; white-space: nowrap; }
-    .iq-kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
-    .iq-kpi { background: #f8f9fa; border: 1.5px solid #e0e0e0; border-radius: 10px; padding: 10px 12px; }
-    .iq-kpi.green { background: #e8f5e9; border-color: #a5d6a7; }
-    .iq-kpi.orange { background: #fff3e0; border-color: #ffcc80; }
-    .iq-kpi-label { font-size: 12px; color: #555; font-weight: bold; }
-    .iq-kpi-val { font-size: 20px; font-weight: bold; color: #1b5e20; margin-top: 2px; }
-    .iq-kpi.orange .iq-kpi-val { color: #d84315; }
-    .iq-unit-box { background: #e3f2fd; border: 1.5px solid #90caf9; border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 14px; color: #0d47a1; }
-    .iq-group-card { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border: 1.5px solid #e0e0e0; border-radius: 10px; margin-bottom: 8px; background: #fff; cursor: pointer; }
-    .iq-group-card:active { background: #f1f8e9; }
-    .iq-badge-in { background: #e8f5e9; color: #2e7d32; padding: 2px 7px; border-radius: 8px; font-size: 11px; font-weight: bold; margin-left: 4px; }
-    .iq-badge-out { background: #ffebee; color: #c62828; padding: 2px 7px; border-radius: 8px; font-size: 11px; font-weight: bold; margin-left: 4px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>喝啦小記帳</title>
+<!--LIFF--><script defer charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script><!--/LIFF-->
+<style>
+/* 固定用淺色：在太陽下看得最清楚。綠＝收入、橘＝資材支出、藍＝工資 */
+:root{color-scheme:light;--deep:#12492f;--leaf:#0f7a4a;--leafbg:#e2f1e4;--bg:#eef4ea;--card:#fff;--ink:#17231b;--sub:#536057;--line:#d5dfd3;--in:#0f7a4a;--out:#f08a4b;--outink:#a83f12;--wage:#2b6cc4;--wageink:#1f549c;--warn:#ffd84d}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #2b6cc4;outline-offset:2px}
+h2{font-size:19px;line-height:1.3;margin:0}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-top:14px}
+.row{display:flex;align-items:center;gap:8px}.between{justify-content:space-between}
+.small{font-size:14px;color:var(--sub)}
+.num{font-variant-numeric:tabular-nums}
+.in{color:var(--in)}.out{color:var(--outink)}.wage{color:var(--wageink)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 
-  <div class="header-bar">🍻 喝啦小記帳 🍻</div>
-
-  <div class="nav-tabs">
-    <button id="btnTab1" class="tab-btn active" onclick="switchTab('tab1')">✍️ 每日記帳</button>
-    <button id="btnTab2" class="tab-btn" onclick="switchTab('tab2')">⏱️ 工時點工</button>
-    <button id="btnTab3" class="tab-btn" onclick="switchTab('tab3')">🔍 廠商對帳</button>
-    <button id="btnTab4" class="tab-btn" onclick="switchTab('tab4')">📊 統計報表</button>
-    <button id="btnTab5" class="tab-btn" onclick="switchTab('tab5')">📦 品項查詢</button>
+<style>
+header{background:var(--deep);color:#fff;position:relative;overflow:hidden}
+header svg.land{position:absolute;inset:0;width:100%;height:100%}
+header .wrap{position:relative;padding-top:12px;padding-bottom:18px}
+header h1{font-size:20px;margin:0;line-height:1.3}
+.iconbtn{width:44px;height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;flex:none}
+.iconbtn svg{width:22px;height:22px}
+.spin svg{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+#monthBox{margin-top:8px}
+#monthBox b{display:block;font-size:38px;line-height:1.15;letter-spacing:-.5px}
+#monthBox div{font-size:15px;color:#dcebdc}
+</style>
+<header>
+  <svg class="land" viewBox="0 0 560 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0 128Q150 86 320 112T560 92V190H0Z" fill="#1a5d3b"/>
+    <g fill="none" stroke="#2b7a4b" stroke-width="7" stroke-linecap="round">
+      <path d="M396 108Q330 140 250 200"/><path d="M420 106Q384 142 340 200"/><path d="M444 104Q434 146 424 200"/><path d="M468 102Q486 146 508 200"/><path d="M492 100Q536 136 590 176"/>
+    </g>
+    <circle cx="345" cy="40" r="17" fill="#ffd84d"/>
+  </svg>
+  <div class="wrap">
+    <div class="row between">
+      <h1>🍻 喝啦小記帳</h1>
+      <button class="iconbtn" id="refresh" type="button" aria-label="重新整理資料"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></svg></button>
+    </div>
+    <div id="monthBox" class="num"><div id="monthLabel">本月結餘</div><b id="monthNet">讀取中…</b><div id="monthSplit">&nbsp;</div></div>
   </div>
+</header>
+<!--DEMOBAR-->
 
-  <!-- 頁面 1：每日記帳 -->
-  <div id="tab1" class="card">
-    <h3 style="margin-top:0; color:#2e7d32;">💵 記錄收支明細</h3>
-    <label>1. 📅 交易日期：</label>
-    <input type="date" id="recordDate">
-    
-    <label>2. ⇄ 交易類型：</label>
-    <select id="recordType" onchange="onRecordTypeChange()">
-      <option value="支出">🔴 支出</option>
-      <option value="收入">🟢 收入</option>
-    </select>
-    
-    <div id="partnerContainer" style="display: none;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
-        <label style="margin-top:0;">3. 🏬 客戶名稱：</label>
-        <button type="button" class="btn-add-modal" onclick="openModal('modalAddPartner')">➕ 新增客戶</button>
+<style>
+#banner{background:#fff1b8;border-radius:14px;padding:12px 14px;margin-top:14px}
+#banner button{margin-top:8px}
+label,.lab{display:block;font-weight:700;font-size:16px;margin:16px 0 6px}
+input,select{width:100%;height:50px;padding:0 12px;border:1.5px solid #a9b9aa;border-radius:12px;background:#fff;font-size:17px}
+input[type=date]{-webkit-appearance:none;appearance:none}
+input::placeholder{color:#7c897f}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;background:#dfe9db;border-radius:14px;padding:5px}
+.seg button{height:48px;border:0;border-radius:10px;background:none;font-weight:700;font-size:18px;color:#3c4a40}
+.seg button[aria-pressed=true]{background:var(--c,var(--leaf));color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:6px 14px;border:1.5px solid #a9b9aa;border-radius:22px;background:#fff;font-size:16px}
+.chip[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:#fff;font-weight:700}
+.chip.quick{background:var(--leafbg);border-color:#b7d7bc;color:#0b5634}
+.link{border:0;background:none;color:var(--leaf);font-weight:700;min-height:44px;padding:0 4px;font-size:16px}
+.btn{height:52px;border:0;border-radius:14px;background:var(--leaf);color:#fff;font-weight:700;padding:0 18px;font-size:17px}
+.btn.ghost{background:#e6ede3;color:var(--ink)}.btn.danger{background:#b3261e}
+.btn.wide{width:100%}.btn.slim{height:44px;font-size:16px;padding:0 14px}
+#pendingBtn{width:100%;min-height:54px;margin-top:14px;border:0;border-radius:14px;background:var(--warn);font-weight:700;text-align:left;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.item{border-top:1.5px solid var(--line);margin-top:16px;padding-top:2px}
+.item:first-child{border:0;margin-top:0}
+.three{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sug{margin-top:8px}
+.hint{font-size:15px;color:var(--sub);margin-top:6px}
+.submit{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:5;margin-top:14px;background:var(--deep);color:#fff;border-radius:16px;padding:10px 10px 10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 6px 18px rgba(10,40,25,.28)}
+.submit b{display:block;font-size:24px;line-height:1.15}.submit span{font-size:14px;color:#dcebdc}
+.submit .btn{background:var(--warn);color:#1d2a10;font-size:19px;min-width:130px}
+</style>
+<main class="wrap">
+  <div id="banner" hidden></div>
+
+  <!-- 記帳 -->
+  <section id="t-add">
+    <button id="pendingBtn" type="button" hidden></button>
+    <form class="card" id="addForm" autocomplete="off">
+      <div class="seg" id="typeSeg" role="group" aria-label="收入或支出">
+        <button type="button" data-v="支出" style="--c:#b4481a">支出</button>
+        <button type="button" data-v="收入">收入</button>
       </div>
-      <select id="recordPartner">
-        <option value="">-- 請選擇客戶 (可不選) --</option>
-      </select>
-    </div>
-    
-    <label>4. 🏷️ 收支項目：</label>
-    <select id="recordCategory"></select>
-
-    <!-- 🌟 動態品項區塊 -->
-    <div id="itemListContainer" style="margin-top: 14px;"></div>
-    
-    <button type="button" onclick="addMoreItem()" style="width: 100%; margin-top: 10px; padding: 12px; background: #fff; color: #2e7d32; border: 2px dashed #2e7d32; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 15px;">➕ 新增下一個品項</button>
-
-    <div style="background: #e8f5e9; padding: 10px; border-radius: 8px; margin-top: 12px; text-align: right; font-weight: bold; color: #2e7d32; font-size: 17px;">
-      💰 本次總金額：$<span id="showRecordTotal">0</span> 元
-    </div>
-    
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
-      <label style="margin-top:0;">🌱 工作田區：</label>
-      <button type="button" class="btn-add-modal" onclick="openModal('modalAddField')">➕ 新增田區</button>
-    </div>
-    <select id="recordField"><option value="通用田區">通用田區</option></select>
-    
-    <label>📝 備註說明：</label>
-    <input type="text" id="recordNote" placeholder="如: 賒帳、現金結清">
-    
-    <button id="submitBtn" type="button" onclick="submitRecord()" class="btn-submit">🚀 送出整批記帳</button>
-
-    <!-- ⏳ 盤商待定價（未結算）一鍵補價專區 -->
-    <div id="pendingPriceSection" style="display: none; margin-top: 22px; background: #fffbeb; border: 2px solid #f59e0b; border-radius: 12px; padding: 14px;">
-      <h3 style="margin: 0 0 6px 0; color: #b45309; font-size: 16px; display: flex; align-items: center; justify-content: space-between;">
-        <span>⏳ 待定價（未結算出貨單）</span>
-        <span id="pendingCountBadge" style="background: #f59e0b; color: white; border-radius: 99px; padding: 2px 10px; font-size: 13px;">0 筆</span>
-      </h3>
-      <p style="font-size: 13px; color: #78350f; margin: 0 0 12px 0;">以下為單價 0 元的果實銷售紀錄，盤商報價後可直接輸入單價一鍵結算：</p>
-      <div id="pendingPriceList" style="display: flex; flex-direction: column; gap: 10px;"></div>
-    </div>
-  </div>
-
-  <!-- 頁面 2：工時點工 -->
-  <div id="tab2" class="card" style="display:none;">
-    <h3 style="margin-top:0; color:#1565c0;">⏱️ 記錄工人出工</h3>
-    <label>📅 工作日期：</label>
-    <input type="date" id="workLogDate">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
-      <label style="margin-top:0;">👷 工人姓名：</label>
-      <button type="button" class="btn-add-modal" onclick="openModal('modalAddWorker')">➕ 新增工人</button>
-    </div>
-    <select id="workLogWorker" onchange="onWorkerChange()"><option value="">-- 請選擇工人 --</option></select>
-    <label>🌱 工作田區：</label>
-    <select id="workLogField"><option value="通用田區">通用田區</option></select>
-    <label>🛠️ 工作內容：</label>
-    <input type="text" id="workLogTask" placeholder="例如：採收番茄、除草、剪枝">
-    <div style="display: flex; gap: 8px; margin-top: 10px;">
-      <div style="flex: 1;">
-        <label style="margin-top:0;">⏳ 時數 (小時)：</label>
-        <input type="number" id="workLogHours" value="8" step="0.5" placeholder="如: 8" oninput="calcWorkWage()">
+      <div class="row between"><label for="aDate">日期</label><div class="row" id="aDateQuick"><button type="button" class="link" data-d="0">今天</button><button type="button" class="link" data-d="-1">昨天</button></div></div>
+      <input type="date" id="aDate">
+      <div class="lab">項目</div>
+      <div class="chips" id="aCat"></div>
+      <div id="aPartnerBox" hidden>
+        <div class="row between"><label for="aPartner">客戶</label><button type="button" class="link" data-new="partner">＋新增客戶</button></div>
+        <select id="aPartner"></select>
       </div>
-      <div style="flex: 1;">
-        <label style="margin-top:0;">💵 時薪 (元)：</label>
-        <input type="number" id="workLogHourlyWage" placeholder="如: 200" oninput="calcWorkWage()">
-      </div>
+      <div id="items" style="margin-top:16px"></div>
+      <button type="button" class="btn ghost wide" id="addItem" style="margin-top:14px">＋再加一個品項</button>
+      <div class="row between"><label for="aField">田區</label><button type="button" class="link" data-new="field">＋新增田區</button></div>
+      <select id="aField"></select>
+      <label for="aNote">備註（可不填）</label>
+      <input id="aNote" placeholder="例如：現金結清">
+    </form>
+    <div class="submit"><div><span>這次總共</span><b class="num" id="aTotal">$0</b></div><button class="btn" type="button" id="aSend">記下來</button></div>
+  </section>
+
+  <!-- 點工 -->
+  <section id="t-work" hidden>
+    <form class="card" id="workForm" autocomplete="off">
+      <div class="row between"><div class="lab" style="margin-top:0">工人</div><button type="button" class="link" data-new="worker">＋新增工人</button></div>
+      <div class="chips" id="wWorker"></div>
+      <div class="row between"><label for="wDate">日期</label><div class="row" id="wDateQuick"><button type="button" class="link" data-d="0">今天</button><button type="button" class="link" data-d="-1">昨天</button></div></div>
+      <input type="date" id="wDate">
+      <div class="two"><div><label for="wHours">時數</label><input type="number" inputmode="decimal" step="0.5" min="0" id="wHours" value="8"></div>
+      <div><label for="wWage">時薪</label><input type="number" inputmode="decimal" min="0" id="wWage"></div></div>
+      <div class="chips" id="wHoursQuick" style="margin-top:8px"><button type="button" class="chip quick" data-h="4">半天 4 小時</button><button type="button" class="chip quick" data-h="8">整天 8 小時</button></div>
+      <label for="wTask">工作內容</label>
+      <input id="wTask" placeholder="例如：採收、除草、剪枝">
+      <div class="chips sug" id="wTaskSug"></div>
+      <div class="row between"><label for="wField">田區</label><button type="button" class="link" data-new="field">＋新增田區</button></div>
+      <select id="wField"></select>
+    </form>
+    <div class="submit"><div><span>當日工資</span><b class="num" id="wTotal">$0</b></div><button class="btn" type="button" id="wSend">記下來</button></div>
+  </section>
+
+<style>
+.range{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.range .chip{padding:6px 0;white-space:nowrap}
+.sum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.sum div{font-size:14px;color:var(--sub)}.sum b{display:block;font-size:18px;color:var(--ink);overflow-wrap:anywhere}
+.sum i,.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
+.big{font-size:36px;font-weight:800;line-height:1.15}
+.day{font-size:15px;font-weight:700;color:var(--sub);margin:16px 0 2px}
+.ent{display:flex;width:100%;align-items:center;gap:10px;text-align:left;border:0;background:none;border-bottom:1px solid var(--line);padding:11px 0;min-height:60px}
+.ent>span{flex:1}.ent strong{display:block;font-size:17px;line-height:1.35}.ent b{font-size:18px;white-space:nowrap}
+.ent svg{width:18px;height:18px;flex:none;color:#7c897f}
+.tag{background:var(--warn);border-radius:6px;padding:1px 7px;font-size:14px;font-weight:700}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--leaf)}details summary::after{content:'▾';margin-left:6px}details[open] summary::after{content:'▴'}
+.line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.line>:last-child{text-align:right;white-space:nowrap;font-weight:700}
+.empty{text-align:center;color:var(--sub);padding:22px 0}
+</style>
+  <!-- 查帳 -->
+  <section id="t-find" hidden>
+    <div class="card">
+      <div class="range" id="fRange"></div>
+      <div class="two" id="fCustom" hidden><div><label for="fFrom">從</label><input type="date" id="fFrom"></div><div><label for="fTo">到</label><input type="date" id="fTo"></div></div>
+      <div class="seg" id="fType" role="group" aria-label="種類" style="margin-top:10px"><button type="button" data-v="">全部</button><button type="button" data-v="支出">支出</button><button type="button" data-v="收入">收入</button><button type="button" data-v="點工">點工</button></div>
+      <label for="fWord" style="margin-top:12px">找品項</label>
+      <input type="search" id="fWord" placeholder="例如：肥料、紙箱、番茄">
+      <div class="chips sug" id="fHot"></div>
+      <div class="two"><div><label for="fWho">客戶／工人</label><select id="fWho"></select></div><div><label for="fField">田區</label><select id="fField"></select></div></div>
+      <button type="button" class="link" id="fClear">清除條件</button>
     </div>
-    <div style="background: #e3f2fd; padding: 10px; border-radius: 8px; margin-top: 12px; text-align: right; font-weight: bold; color: #1565c0; font-size: 17px;">
-      💰 當日工資：$<span id="showDailyWage">0</span> 元
+    <div class="card">
+      <div class="small" id="fCount"></div>
+      <div class="big num" id="fNet"></div>
+      <div class="sum num" id="fSum"></div>
+      <div class="hint" id="fQty"></div>
+      <details id="fGroupBox"><summary>看各品項小計</summary><div id="fGroups" class="num"></div></details>
     </div>
-    <button type="button" onclick="submitWorkLog()" class="btn-submit" style="background: #1565c0;">🚀 送出點工紀錄</button>
-  </div>
+    <div class="card"><h2>明細</h2><div class="small">點任何一筆，可以修改、複製或刪除</div><div id="fList" class="num"></div></div>
+  </section>
 
-  <!-- 頁面 3：廠商對帳 -->
-  <div id="tab3" class="card" style="display:none;">
-    <h3 style="margin-top:0; color:#2e7d32;">🔍 對帳查詢</h3>
-    <label>🏢 請選擇對象 (客戶/廠商/工人)：</label>
-    <select id="queryPartnerSelect" onchange="queryPartnerData()"><option value="">-- 請選擇 --</option></select>
-    <label>🌱 篩選工作田區 (可不選)：</label>
-    <select id="queryPartnerField" onchange="queryPartnerData()"><option value="">-- 所有田區 --</option></select>
-    <div id="partnerSummaryBox" style="display:none; background: #f8f9fa; padding: 12px; border-radius: 8px; margin-top: 14px; border: 1px solid #e0e0e0;">
-      <div>累積紀錄筆數：<span id="partnerTotalCount">0</span> 筆</div>
-      <div style="margin-top: 6px; font-weight: bold;">🟢 收入總計：<span style="color:#2e7d32;">+$<span id="partnerIncomeSum">0</span></span> 元</div>
-      <div style="margin-top: 4px; font-weight: bold;">🔴 支出總計：<span style="color:#c62828;">-$<span id="partnerExpenseSum">0</span></span> 元</div>
-      <div style="margin-top: 4px; font-weight: bold; color: #e65100;">📦 果實採收出貨量：<span id="partnerFruitWeight">0 斤</span></div>
-      <hr style="border:none; border-top:1px dashed #ccc; margin:8px 0;">
-      <div style="font-size:18px; font-weight:bold;">淨額總計：<span id="partnerNetTotal">$0</span> 元</div>
+<style>
+.fieldrow{display:block;width:100%;text-align:left;border:0;background:none;border-bottom:1px solid var(--line);padding:13px 0}
+.fieldrow .row b{font-size:20px}
+.bar{display:flex;gap:2px;height:12px;margin-top:6px}.bar i{display:block;border-radius:0 4px 4px 0;height:100%}
+.bar i:not(:last-child){border-radius:0}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--sub);margin-top:8px}
+.plot{display:flex;height:170px;margin-top:10px;border-bottom:1.5px solid #8fa092;background:linear-gradient(var(--line),var(--line)) 0 0/100% 1px no-repeat,linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat}
+.plot button{flex:1;border:0;background:none;padding:0 1px;display:flex;align-items:flex-end;justify-content:center;gap:2px;border-radius:6px 6px 0 0;position:relative}
+.plot button[aria-pressed=true]{background:rgba(15,122,74,.13)}
+.plot i,.plot u{display:block;width:42%;max-width:15px}
+.plot u{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;height:100%}.plot u i{width:100%}
+.plot i{border-radius:4px 4px 0 0}.plot u i+i{border-radius:0}
+.months{display:flex;font-size:13px;color:var(--sub)}.months span{flex:1;text-align:center}
+.price{height:140px}.price button{flex-direction:column;align-items:center;justify-content:flex-end;gap:2px}.price i{width:60%;max-width:22px}.price em{font:700 13px/1.2 inherit;font-style:normal;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:right;padding:7px 2px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+.head select{width:auto;height:44px}
+</style>
+  <!-- 報表 -->
+  <section id="t-report" hidden>
+    <div class="card">
+      <div class="range" id="rRange"></div>
+      <div class="two" id="rCustom" hidden><div><label for="rFrom">從</label><input type="date" id="rFrom"></div><div><label for="rTo">到</label><input type="date" id="rTo"></div></div>
+      <div class="small" id="rLabel" style="margin-top:12px"></div>
+      <div class="big num" id="rNet"></div>
+      <div class="sum num" id="rSum"></div>
     </div>
-    <div id="partnerRecordsList" style="margin-top: 15px;">
-      <p style="text-align:center; color:#888;">請選擇上方對帳對象</p>
+    <div class="card"><h2>各田區損益</h2><div class="small">點田區可以看明細</div><div class="key"><span><i style="background:var(--in)"></i>收入</span><span><i style="background:var(--out)"></i>資材支出</span><span><i style="background:var(--wage)"></i>工資</span></div><div id="rFields" class="num"></div><div class="hint" id="rFieldNote"></div></div>
+    <div class="card">
+      <div class="row between head"><h2>每月趨勢</h2><select id="rYear" aria-label="年份"></select></div>
+      <div id="trendRead" class="num" aria-live="polite" style="margin-top:8px"></div>
+      <div class="key"><span><i style="background:var(--in)"></i>收入</span><span><i style="background:var(--out)"></i>資材支出</span><span><i style="background:var(--wage)"></i>工資</span></div>
+      <div class="small num" id="trendMax" style="margin-top:6px"></div>
+      <div class="plot" id="trend"></div><div class="months" id="trendM"></div>
+      <details><summary>看每月數字</summary><table class="num"><thead><tr><th>月份</th><th>收入</th><th>支出＋工資</th><th>結餘</th></tr></thead><tbody id="trendT"></tbody></table></details>
     </div>
-  </div>
-  
-  <!-- 頁面 4：統計報表 -->
-  <div id="tab4" class="card" style="display:none;">
-    <h3 style="margin-top:0; color:#2e7d32;">📊 統計報表與明細</h3>
-    <div style="display: flex; gap: 8px;">
-      <div style="flex: 1;">
-        <label style="margin-top:0;">📅 開始日期：</label>
-        <input type="date" id="reportStartDate" onchange="queryMonthlyReport()">
-      </div>
-      <div style="flex: 1;">
-        <label style="margin-top:0;">📅 結束日期：</label>
-        <input type="date" id="reportEndDate" onchange="queryMonthlyReport()">
-      </div>
-    </div>
-    <label>🌱 篩選工作田區 (可不選)：</label>
-    <select id="reportFieldSelect" onchange="queryMonthlyReport()"><option value="">-- 所有田區 --</option></select>
-    
-    <div id="monthlySummaryBox" style="background: #f9f9f9; padding: 12px; border-radius: 8px; margin-top: 14px; border: 1px solid #e0e0e0;">
-      <div style="color: #2e7d32; font-weight: bold;">🟢 期間總收入：$<span id="monthIncome">0</span> 元</div>
-      <div style="color: #c62828; font-weight: bold; margin-top:4px;">🔴 期間資材支出：$<span id="monthExpense">0</span> 元</div>
-      <div style="color: #1565c0; font-weight: bold; margin-top:4px;">🔵 期間點人工資：$<span id="monthWages">0</span> 元</div>
-      <hr style="border:none; border-top:1px dashed #ccc; margin:8px 0;">
-      <div style="font-size:18px; font-weight:bold; color: #1b5e20;">💵 期間預估淨利：$<span id="monthNetProfit">0</span> 元</div>
-    </div>
+    <div class="card" id="priceCard"><h2>每月平均賣價</h2><label for="rItem" style="margin-top:10px">果實與單位</label><select id="rItem"></select><div class="plot price num" id="price"></div><div class="months" id="priceM"></div><div class="hint">總金額除以總數量，還沒報價的不算。</div></div>
+    <div class="card"><h2>錢花在哪裡</h2><div id="rCats" class="num"></div></div>
+    <div class="card"><h2>各客戶出貨量</h2><div id="rCust" class="num"></div></div>
+  </section>
+</main>
 
-    <div id="customerFruitSummaryBox" style="background: #fff3e0; padding: 12px; border-radius: 8px; margin-top: 14px; border: 1px solid #ffcc80;">
-      <div style="color: #e65100; font-weight: bold; margin-bottom: 6px;">📦 各客戶果實銷售統計 (此區間)：</div>
-      <div id="customerFruitList" style="font-size: 15px; color: #424242; line-height: 1.5;"></div>
-    </div>
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{height:62px;border:0;background:none;color:var(--sub);font-size:15px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav svg{width:25px;height:25px}nav button[aria-current=page]{color:var(--leaf);box-shadow:inset 0 4px 0 var(--leaf)}
+.mask{position:fixed;inset:0;z-index:20;background:rgba(10,30,20,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:560px;max-height:90%;overflow-y:auto;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
+.acts{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}.acts .btn{flex:1}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(154px + env(safe-area-inset-bottom,0px));z-index:30;max-width:528px;margin:0 auto;background:#17231b;color:#fff;border-radius:14px;padding:10px 10px 10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px}
+#toast.low{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+#toast button{border:0;background:var(--warn);color:#1d2a10;border-radius:10px;height:44px;padding:0 16px;font-weight:700;flex:none}
+.err{background:#fde4df;border-radius:12px;padding:10px 12px;margin-top:14px;color:#7d1a12;font-weight:700}
+</style>
+<nav aria-label="主選單"><div id="nav">
+  <button type="button" data-t="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>記帳</button>
+  <button type="button" data-t="work"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>點工</button>
+  <button type="button" data-t="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>查帳</button>
+  <button type="button" data-t="report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/></svg>報表</button>
+</div></nav>
+<div id="sheets"></div>
+<div id="toast" role="status" hidden></div>
 
-    <div style="margin-top: 18px;">
-      <label style="margin-top:0; margin-bottom: 8px;">🔍 查看該區間明細：</label>
-      <div style="display: flex; gap: 6px; overflow-x: auto;">
-        <button class="filter-btn active" id="btnDetailALL" onclick="filterReportDetails('ALL')">全部明細</button>
-        <button class="filter-btn" id="btnDetailIncome" onclick="filterReportDetails('收入')">🟢 收入明細</button>
-        <button class="filter-btn" id="btnDetailExpense" onclick="filterReportDetails('支出')">🔴 支出明細</button>
-        <button class="filter-btn" id="btnDetailWage" onclick="filterReportDetails('工資')">🔵 工資明細</button>
-      </div>
-    </div>
-    <div id="reportDetailList" style="margin-top: 15px;"></div>
-  </div>
+<!--DEMOAPI-->
+<script>
+{
+  // ======================= 設定 =======================
+  const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyd8t8QgF37UptoL06_sEY9CmJc5CbrynrWimh2Oa9RKklu9gf44xtXVvSIi_C5C12KTQ/exec";
+  const LIFF_ID = "2010861312-e5Bjgf0m";
+  const NEED_VERSION = 2;
+  const CATS = {
+    "支出": ["肥料費", "農藥/資材費", "包材費", "種苗/資材", "設備維修/油錢", "雜項"],
+    "收入": ["果實銷售", "政府補助/獎勵金", "其他收入"]
+  };
+  const UNITS = ["斤", "公斤", "箱", "包", "件", "罐", "個", "分"];
+  const COMMON = "通用田區";
+  const FRUIT = "果實銷售";
 
-  <!-- 頁面 5：📦 品項查詢與統計（即時前端篩選） -->
-  <div id="tab5" class="card" style="display:none;">
-    <h3 style="margin-top:0; color:#2e7d32;">📦 品項名稱查詢與統計</h3>
+  // ======================= 小工具 =======================
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const n = v => Number(v) || 0;
+  const r2 = v => Math.round(n(v) * 100) / 100;
+  const money = v => (v < 0 ? '-$' : '$') + Math.abs(Math.round(v)).toLocaleString('en-US');
+  const pad = v => String(v).padStart(2, '0');
+  const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const today = (off = 0) => { const d = new Date(); d.setDate(d.getDate() + off); return ymd(d); };
+  const amtR = r => n(r.totalAmount) || n(r.price) * n(r.qty);
+  const amtW = w => n(w.dailyWage) || n(w.hours) * n(w.hourlyWage);
+  const isPending = r => r.type === '收入' && n(r.qty) > 0 && !n(r.price) && !n(r.totalAmount);
+  const nameOf = r => r.itemName || r.category || '未命名品項';
+  const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+  const add = (o, k, v) => { o[k] = (o[k] || 0) + v; };
+  const units = o => Object.entries(o).map(([u, q]) => `${r2(q).toLocaleString('en-US')} ${u}`).join('、');
+  const dayText = s => { const [y, m, d] = s.split('-').map(Number); return (y === new Date().getFullYear() ? '' : y + '年') + `${m}月${d}日（${'日一二三四五六'[new Date(y, m - 1, d).getDay()]}）`; };
+  const remember = (k, v) => { try { if (v === undefined) return localStorage.getItem('hela_' + k) || ''; localStorage.setItem('hela_' + k, v); } catch (e) {} return ''; };
+  const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 
-    <label style="margin-top:4px;">🔍 輸入品項關鍵字（支援模糊搜尋）：</label>
-    <div class="iq-search-row">
-      <input type="text" id="iqKeyword" placeholder="例：肥料、紙箱、番茄..." oninput="queryItemStats()">
-      <button type="button" class="iq-btn-clear" onclick="clearItemQuery()">清除</button>
-    </div>
+  const db = { records: [], logs: [], partners: [], workers: [], fields: [] };
+  let tab = 'add', loaded = false;
 
-    <!-- 常用歷史品項快選 -->
-    <div id="iqHotTags" class="iq-tags"></div>
+  // ======================= 連線 =======================
+  async function live(body) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 45000);
+    try {
+      const res = body
+        ? await fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify(body), signal: ctl.signal })
+        : await fetch(GAS_API_URL + '?action=getInitData', { signal: ctl.signal });
+      return JSON.parse(await res.text());
+    } finally { clearTimeout(t); }
+  }
+  async function api(body) {
+    let out;
+    try { out = await (window.DEMO_API || live)(body); }
+    catch (e) { throw new Error('沒有連上網路或後台沒有回應。內容都還在，請再按一次；內容沒改的話，不會重複記帳。'); }
+    if (!out || out.status === 'error') throw new Error(out && out.message || '後台回傳了不明的錯誤');
+    return out;
+  }
+  // 同樣內容重送時沿用同一組代碼，後台就不會寫入兩次
+  let lastTry = { key: '', id: '' };
+  function withId(body) {
+    const key = JSON.stringify(body);
+    if (lastTry.key !== key) lastTry = { key, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 10).padEnd(8, '0') };
+    return { ...body, requestId: lastTry.id };
+  }
+  function receipt(id, label) {
+    if (window.DEMO_API || !id || typeof liff === 'undefined') return;
+    try { if (liff.isInClient()) liff.sendMessages([{ type: 'text', text: `🍻 ${label} #${id}` }]).catch(e => console.log('發送回執失敗:', e)); } catch (e) { console.log(e); }
+  }
 
-    <!-- 快捷期間 -->
-    <div style="display: flex; gap: 6px; margin-top: 10px;">
-      <button type="button" class="filter-btn active" id="iqRangeMonth" onclick="setIqDateRange('month')">本月</button>
-      <button type="button" class="filter-btn" id="iqRangeYear" onclick="setIqDateRange('year')">今年</button>
-      <button type="button" class="filter-btn" id="iqRangeAll" onclick="setIqDateRange('all')">全部期間</button>
-    </div>
+  async function load() {
+    $('refresh').classList.add('spin'); $('refresh').disabled = true;
+    try {
+      const d = await api(null);
+      Object.assign(db, { records: d.allRecords || [], logs: d.allWorkLogs || [], partners: d.partners || [], workers: d.workers || [], fields: [...new Set([COMMON, ...(d.fields || [])])] });
+      loaded = true;
+      if (n(d.version) < NEED_VERSION) banner('後台還是舊版程式，修改和刪除不能使用。請把新的 Code.gs 貼上，並部署成「新版本」。');
+      else banner('');
+      fillLists(); render();
+    } catch (e) {
+      banner('帳目讀取失敗。請確認網路後再試一次。', true);
+      if (!loaded) $('monthNet').textContent = '讀取失敗';
+    }
+    $('refresh').classList.remove('spin'); $('refresh').disabled = false;
+  }
+  function banner(msg, retry) {
+    const b = $('banner'); b.hidden = !msg;
+    b.innerHTML = msg ? `<b>${esc(msg)}</b>${retry ? '<br><button type="button" class="btn slim">重新讀取</button>' : ''}` : '';
+    if (retry) b.querySelector('button').onclick = load;
+  }
 
-    <div style="display: flex; gap: 8px; margin-top: 8px;">
-      <div style="flex: 1;">
-        <label style="margin-top:0; font-size:13px;">📅 開始日期：</label>
-        <input type="date" id="iqStartDate" onchange="onIqManualDateChange()">
-      </div>
-      <div style="flex: 1;">
-        <label style="margin-top:0; font-size:13px;">📅 結束日期：</label>
-        <input type="date" id="iqEndDate" onchange="onIqManualDateChange()">
-      </div>
-    </div>
+  // ======================= 提示與彈窗 =======================
+  let toastT;
+  function toast(msg, act, fn) {
+    const t = $('toast'); clearTimeout(toastT); t.className = tab === 'find' || tab === 'report' || $('sheets').children.length ? 'low' : ''; t.hidden = false; t.innerHTML = `<span>${esc(msg)}</span>`;
+    if (act) { const b = document.createElement('button'); b.type = 'button'; b.textContent = act; b.onclick = () => { t.hidden = true; fn(); }; t.append(b); }
+    toastT = setTimeout(() => { t.hidden = true; }, act ? 9000 : 3500);
+  }
+  function sheet(title, html) {
+    const back = document.activeElement, m = document.createElement('div');
+    m.className = 'mask';
+    m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}" tabindex="-1"><h2>${esc(title)}</h2>${html}</div>`;
+    m.close = () => { if (!m.isConnected) return; m.remove(); document.body.style.overflow = $('sheets').children.length ? 'hidden' : ''; if (m.onclose) m.onclose(); if (back && back.isConnected) back.focus({ preventScroll: true }); };
+    m.addEventListener('click', e => { if (!m.locked && (e.target === m || e.target.closest('[data-close]'))) m.close(); });
+    m.fail = msg => { m.querySelector('.err')?.remove(); const p = document.createElement('div'); p.className = 'err'; p.setAttribute('role', 'alert'); p.textContent = msg; m.querySelector('.acts').before(p); p.scrollIntoView({ block: 'nearest' }); };
+    $('toast').hidden = true; $('sheets').append(m); document.body.style.overflow = 'hidden'; m.firstChild.focus({ preventScroll: true });
+    return m;
+  }
+  document.addEventListener('keydown', e => { const m = $('sheets').lastElementChild; if (e.key === 'Escape' && m && !m.locked) m.close(); });
+  const tell = (title, msg) => sheet(title, `<p>${esc(msg)}</p><div class="acts"><button type="button" class="btn" data-close>知道了</button></div>`);
+  const ask = (title, msg, yes, danger) => new Promise(ok => {
+    const m = sheet(title, `<p>${esc(msg)}</p><div class="acts"><button type="button" class="btn ghost" data-close>取消</button><button type="button" class="btn ${danger ? 'danger' : ''}" data-yes>${esc(yes)}</button></div>`);
+    let a = false; m.onclose = () => ok(a); m.querySelector('[data-yes]').onclick = () => { a = true; m.close(); };
+  });
+  async function busy(btn, fn, m) {
+    if (btn.disabled) return;
+    const old = btn.textContent; btn.disabled = true; btn.textContent = '寫入中…'; if (m) m.locked = true;
+    try { await fn(); }
+    catch (e) { if (m) m.fail(e.message); else tell('沒有記成功', e.message); }
+    finally { btn.disabled = false; btn.textContent = old; if (m) m.locked = false; }
+  }
 
-    <div style="display: flex; gap: 8px; margin-top: 8px;">
-      <div style="flex: 1;">
-        <label style="margin-top:0; font-size:13px;">⇄ 交易類型：</label>
-        <select id="iqTypeSelect" onchange="queryItemStats()">
-          <option value="ALL">全部類型</option>
-          <option value="支出">🔴 僅看支出</option>
-          <option value="收入">🟢 僅看收入</option>
-        </select>
-      </div>
-      <div style="flex: 1;">
-        <label style="margin-top:0; font-size:13px;">🌱 工作田區：</label>
-        <select id="iqFieldSelect" onchange="queryItemStats()">
-          <option value="">-- 所有田區 --</option>
-        </select>
-      </div>
-    </div>
+  // ======================= 下拉選單 =======================
+  const opts = (list, cur, first) => (first === undefined ? '' : `<option value="">${esc(first)}</option>`) +
+    [...new Set(cur && !list.includes(cur) ? [...list, cur] : list)].map(v => `<option${v === cur ? ' selected' : ''}>${esc(v)}</option>`).join('');
+  const names = k => db[k].map(x => x.name);
+  function fillLists() {
+    const keep = id => $(id).value;
+    $('aPartner').innerHTML = opts(names('partners'), keep('aPartner'), '沒有指定');
+    $('aField').innerHTML = opts(db.fields, keep('aField') || (db.fields.includes(remember('field')) ? remember('field') : COMMON));
+    $('wField').innerHTML = opts(db.fields, keep('wField') || (db.fields.includes(remember('wfield')) ? remember('wfield') : COMMON));
+    const who = [...new Set([...names('partners'), ...names('workers'), ...db.records.map(r => r.partner), ...db.logs.map(w => w.workerName)].filter(Boolean))];
+    $('fWho').innerHTML = opts(who, keep('fWho'), '全部');
+    $('fField').innerHTML = opts([...new Set([...db.fields, ...db.records.map(r => r.field), ...db.logs.map(w => w.field)])], keep('fField'), '全部');
+    workerChips();
+    document.querySelectorAll('#items .item').forEach(suggest);
+    const tasks = {}; db.logs.forEach(w => w.taskDetail && add(tasks, w.taskDetail, 1));
+    $('wTaskSug').innerHTML = Object.entries(tasks).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([t]) => `<button type="button" class="chip quick">${esc(t)}</button>`).join('');
+  }
 
-    <!-- 統計摘要卡 -->
-    <div class="iq-kpi-grid">
-      <div class="iq-kpi green">
-        <div class="iq-kpi-label">📋 符合筆數</div>
-        <div class="iq-kpi-val" id="iqCount">0 筆</div>
-      </div>
-      <div class="iq-kpi orange">
-        <div class="iq-kpi-label">💵 累計總金額</div>
-        <div class="iq-kpi-val" id="iqTotalAmount">$0</div>
-        <div id="iqAmountSplit" style="font-size:11px; color:#666; margin-top:2px;"></div>
-      </div>
-    </div>
+  // ======================= 記帳 =======================
+  let aType = '支出', aCat = CATS['支出'][0];
+  function setType(t, cat) {
+    aType = t; aCat = cat || CATS[t][0];
+    press('typeSeg', t);
+    $('aCat').innerHTML = [...new Set([...CATS[t], aCat])].map(c => `<button type="button" class="chip" data-v="${esc(c)}" aria-pressed="${c === aCat}">${esc(c)}</button>`).join('');
+    $('aPartnerBox').hidden = t !== '收入';
+    document.querySelectorAll('#items .item').forEach(suggest); total();
+  }
+  function press(id, v) { $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); }
+  $('typeSeg').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.v !== aType) setType(b.dataset.v); };
+  $('aCat').onclick = e => { const b = e.target.closest('button'); if (b) { aCat = b.dataset.v; press('aCat', aCat); document.querySelectorAll('#items .item').forEach(suggest); total(); } };
+  for (const [q, d] of [['aDateQuick', 'aDate'], ['wDateQuick', 'wDate']]) $(q).onclick = e => { if (e.target.dataset.d) $(d).value = today(+e.target.dataset.d); };
 
-    <div class="iq-unit-box">
-      <b>📦 累計總數量：</b><span id="iqTotalUnits">無符合資料</span>
-    </div>
+  let uid = 0;
+  function newItem(v = {}) {
+    const d = document.createElement('div'), k = ++uid; d.className = 'item';
+    d.innerHTML = `<div class="row between"><label for="n${k}">品項名稱</label><button type="button" class="link out" data-del hidden>移除</button></div>
+      <input id="n${k}" data-f="itemName" placeholder="打字或點下面的常用品項" value="${esc(v.itemName || '')}"><div class="chips sug"></div>
+      <div class="three"><div><label for="q${k}">數量</label><input id="q${k}" data-f="qty" type="number" inputmode="decimal" min="0" step="any" value="${esc(v.qty ?? 1)}"></div>
+      <div><label for="u${k}">單位</label><select id="u${k}" data-f="unit">${opts(UNITS, v.unit || UNITS[0])}</select></div>
+      <div><label for="p${k}">單價</label><input id="p${k}" data-f="price" type="number" inputmode="decimal" min="0" step="any" value="${esc(v.price || '')}"></div></div><div class="hint" data-hint></div>`;
+    $('items').append(d); suggest(d); marks(); total(); return d;
+  }
+  const g = (d, f) => d.querySelector(`[data-f=${f}]`);
+  function marks() { const a = $('items').children; for (const x of a) x.querySelector('[data-del]').hidden = a.length < 2; }
+  // 依「次數＋最近」排出常用品項；打字時即時過濾
+  function history(type) {
+    const h = {};
+    db.records.forEach((r, i) => {
+      if (r.type !== type || !r.itemName) return;
+      const o = h[r.itemName] ||= { name: r.itemName, cnt: 0, cats: {}, last: null, priced: null, i: 0 };
+      o.cnt++; o.i = i; o.cats[r.category] = 1;
+      if (!o.last || r.date >= o.last.date) o.last = r;
+      if (n(r.price) && (!o.priced || r.date >= o.priced.date)) o.priced = r;
+    });
+    return Object.values(h).sort((a, b) => b.cnt - a.cnt || b.i - a.i);
+  }
+  function suggest(d) {
+    const w = g(d, 'itemName').value.trim().toLowerCase(), h = history(aType);
+    let a = h.filter(o => o.name.toLowerCase().includes(w));
+    if (!w) a = [...a.filter(o => o.cats[aCat]), ...a.filter(o => !o.cats[aCat])];
+    a = a.filter(o => o.name.toLowerCase() !== w).slice(0, w ? 5 : 6);
+    d.querySelector('.sug').innerHTML = a.map(o => `<button type="button" class="chip quick" data-pick="${esc(o.name)}">${esc(o.name)}</button>`).join('');
+    const o = h.find(x => x.name.toLowerCase() === w), box = d.querySelector('[data-hint]');
+    box.innerHTML = '';
+    if (o && o.priced) {
+      const p = o.priced, same = n(g(d, 'price').value) === n(p.price);
+      box.innerHTML = same ? `和上次一樣：${esc(dayText(p.date))} 每${esc(p.unit)} $${esc(p.price)}`
+        : `<button type="button" class="chip" data-last="${esc(p.price)}" data-unit="${esc(p.unit)}">用上次單價 $${esc(p.price)}／${esc(p.unit)}</button>`;
+    }
+    if (aCat === FRUIT && !n(g(d, 'price').value)) box.insertAdjacentHTML('beforeend', `<div style="margin-top:6px">盤商還沒報價就先空著，之後再補。</div>`);
+  }
+  function setUnit(d, u) { const s = g(d, 'unit'); if (u && ![...s.options].some(o => o.value === u)) s.add(new Option(u, u)); if (u) s.value = u; }
+  $('items').addEventListener('input', e => { const d = e.target.closest('.item'); if (e.target.dataset.f !== 'qty') suggest(d); total(); });
+  $('items').addEventListener('click', e => {
+    const b = e.target.closest('button'), d = e.target.closest('.item'); if (!b) return;
+    if (b.dataset.del !== undefined) { d.remove(); marks(); }
+    if (b.dataset.pick) {
+      const o = history(aType).find(x => x.name === b.dataset.pick); if (!o) return;
+      g(d, 'itemName').value = o.name; setUnit(d, o.last.unit);
+      if ($('items').children.length === 1 && !o.cats[aCat]) { aCat = o.last.category; press('aCat', aCat); }
+      // 買資材：直接帶上次單價。賣果實：價格天天不同，只提示、不自動填
+      g(d, 'price').value = aType === '支出' && o.priced && o.priced.unit === o.last.unit ? o.priced.price : '';
+      suggest(d); g(d, 'qty').focus(); g(d, 'qty').select();
+    }
+    if (b.dataset.last) { g(d, 'price').value = b.dataset.last; setUnit(d, b.dataset.unit); suggest(d); }
+    total();
+  });
+  $('addItem').onclick = () => g(newItem(), 'itemName').focus();
+  const readItems = () => [...$('items').children].map(d => ({ itemName: g(d, 'itemName').value.trim(), qty: n(g(d, 'qty').value), unit: g(d, 'unit').value, price: n(g(d, 'price').value) }));
+  function total() { const t = sum(readItems(), i => Math.round(i.qty * i.price)); $('aTotal').textContent = money(t); return t; }
+  function resetAdd() { $('items').innerHTML = ''; $('aNote').value = ''; newItem(); }
 
-    <!-- 各品項分組小計 -->
-    <h4 style="margin:16px 0 8px 0; color:#1b5e20;">📊 各品項統計小計（點擊可聚焦查看）</h4>
-    <div id="iqGroupList"></div>
+  $('addForm').onsubmit = $('workForm').onsubmit = e => e.preventDefault();
+  $('aSend').onclick = async () => {
+    const items = readItems(), btn = $('aSend'); if (btn.disabled) return;
+    if (!$('aDate').value) return tell('還差一點', '請選日期。');
+    if (items.some(i => i.qty <= 0)) return tell('還差一點', '數量要大於 0。');
+    if (items.some(i => i.price < 0)) return tell('還差一點', '單價不能是負的。');
+    const zero = items.filter(i => !i.price);
+    if (zero.length && aCat !== FRUIT && !await ask('有品項沒填單價', `「${zero.map(i => i.itemName || aCat).join('、')}」會記成 0 元，確定嗎？`, '照樣記')) return;
+    const body = withId({ action: 'addRecord', date: $('aDate').value, type: aType, partner: aType === '收入' ? $('aPartner').value : '', category: aCat, field: $('aField').value || COMMON, note: $('aNote').value.trim(), items });
+    busy(btn, async () => {
+      const d = await api(body); lastTry = { key: '', id: '' };
+      put('record', d.records || []); remember('field', body.field);
+      receipt(d.receiptId, '記帳回執'); resetAdd(); fillLists(); render(); scrollTo({ top: 0 });
+      const ids = (d.records || []).map(r => r.id);
+      toast(d.totalAmount ? `記好了，${body.type} ${money(d.totalAmount)}` : '記好了，等報價再補單價', '復原', () => removeNow('record', ids));
+    });
+  };
 
-    <!-- 符合條件之明細 -->
-    <h4 style="margin:16px 0 8px 0; color:#333;">📝 交易明細</h4>
-    <div id="iqDetailList"></div>
-  </div>
+  // ======================= 點工 =======================
+  let wName = '';
+  function workerChips() {
+    const a = names('workers'); if (!a.includes(wName)) wName = '';
+    $('wWorker').innerHTML = a.map(x => `<button type="button" class="chip" data-v="${esc(x)}" aria-pressed="${x === wName}">${esc(x)}</button>`).join('') || '<span class="small">還沒有工人，先按「新增工人」</span>';
+  }
+  const wTotal = () => { $('wTotal').textContent = money(Math.round(n($('wHours').value) * n($('wWage').value))); };
+  $('wWorker').onclick = e => { const b = e.target.closest('button'); if (!b) return; wName = b.dataset.v; workerChips(); const w = db.workers.find(x => x.name === wName); if (w && w.defaultWage) $('wWage').value = w.defaultWage; wTotal(); };
+  $('wHours').oninput = $('wWage').oninput = wTotal;
+  $('wHoursQuick').onclick = e => { if (e.target.dataset.h) { $('wHours').value = e.target.dataset.h; wTotal(); } };
+  $('wTaskSug').onclick = e => { const b = e.target.closest('button'); if (b) $('wTask').value = b.textContent; };
+  $('wSend').onclick = () => {
+    if (!wName) return tell('還差一點', '請先點選工人。');
+    if (!$('wDate').value) return tell('還差一點', '請選日期。');
+    if (n($('wHours').value) <= 0) return tell('還差一點', '時數要大於 0。');
+    if (n($('wWage').value) <= 0) return tell('還差一點', '請填時薪。');
+    const body = withId({ action: 'addWorkLog', date: $('wDate').value, workerName: wName, field: $('wField').value || COMMON, taskDetail: $('wTask').value.trim(), hours: n($('wHours').value), hourlyWage: n($('wWage').value) });
+    busy($('wSend'), async () => {
+      const d = await api(body); lastTry = { key: '', id: '' };
+      put('work', [d.workLog]); remember('wfield', body.field); receipt(d.receiptId, '點工回執');
+      wName = ''; $('wWage').value = ''; fillLists(); wTotal(); render();
+      toast(`記好了，${body.workerName} ${money(d.dailyWage)}`, '復原', () => removeNow('work', [d.workLog.id]));
+    });
+  };
 
-  <!-- 彈窗區 -->
-  <div id="modalAddWorker" class="modal-overlay">
-    <div class="modal-box">
-      <h3 style="margin-top:0; color:#2e7d32;">👷 新增工人名冊</h3>
-      <input type="text" id="newWorkerName" placeholder="工人姓名 (如: 阿豪)">
-      <input type="number" id="newWorkerWage" placeholder="預設時薪 (如: 200)" style="margin-top:10px;">
-      <div style="display:flex; gap:8px; margin-top:15px;">
-        <button onclick="closeModal('modalAddWorker')" style="flex:1; padding:10px; background:#ccc; border:none; border-radius:6px; font-weight:bold;">取消</button>
-        <button onclick="submitNewWorker()" style="flex:1; padding:10px; background:#2e7d32; color:#fff; border:none; border-radius:6px; font-weight:bold;">確認新增</button>
-      </div>
-    </div>
-  </div>
+  // ======================= 本機資料同步 =======================
+  const listOf = kind => kind === 'record' ? 'records' : 'logs';
+  function put(kind, rows) { const k = listOf(kind); rows.forEach(r => { const i = db[k].findIndex(x => x.id === r.id); if (i < 0) db[k].push(r); else db[k][i] = r; }); }
+  async function removeNow(kind, ids) {
+    const done = [];
+    try { for (const id of ids) { await api({ action: 'deleteEntry', kind, id }); done.push(id); } }
+    catch (e) { tell('沒有刪除成功', e.message); }
+    const k = listOf(kind); db[k] = db[k].filter(x => !done.includes(x.id)); fillLists(); render();
+    if (done.length) toast('已刪除', '復原', async () => {
+      try { for (const id of done) { const d = await api({ action: 'restoreEntry', kind, id }); put(kind, [d.record || d.workLog]); } toast('已經救回來了'); }
+      catch (e) { tell('沒有復原成功', e.message); }
+      fillLists(); render();
+    });
+  }
 
-  <div id="modalAddPartner" class="modal-overlay">
-    <div class="modal-box">
-      <h3 style="margin-top:0; color:#2e7d32;">🏬 新增客戶/廠商</h3>
-      <input type="text" id="newPartnerName" placeholder="名稱 (如: 然婕軒合作社)">
-      <select id="newPartnerCategory" style="margin-top:10px;">
-        <option value="水果盤商">水果盤商/客戶</option>
-        <option value="資材商">資材商/藥局</option>
-        <option value="設備廠商">設備/機械商</option>
-        <option value="其他">其他合作夥伴</option>
-      </select>
-      <div style="display:flex; gap:8px; margin-top:15px;">
-        <button onclick="closeModal('modalAddPartner')" style="flex:1; padding:10px; background:#ccc; border:none; border-radius:6px; font-weight:bold;">取消</button>
-        <button onclick="submitNewPartner()" style="flex:1; padding:10px; background:#2e7d32; color:#fff; border:none; border-radius:6px; font-weight:bold;">確認新增</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="modalAddField" class="modal-overlay">
-    <div class="modal-box">
-      <h3 style="margin-top:0; color:#2e7d32;">🌱 新增田區名稱</h3>
-      <input type="text" id="newFieldName" placeholder="田區名稱 (如: A1-網室區)">
-      <div style="display:flex; gap:8px; margin-top:15px;">
-        <button onclick="closeModal('modalAddField')" style="flex:1; padding:10px; background:#ccc; border:none; border-radius:6px; font-weight:bold;">取消</button>
-        <button onclick="submitNewField()" style="flex:1; padding:10px; background:#2e7d32; color:#fff; border:none; border-radius:6px; font-weight:bold;">確認新增</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyd8t8QgF37UptoL06_sEY9CmJc5CbrynrWimh2Oa9RKklu9gf44xtXVvSIi_C5C12KTQ/exec";
-    const LIFF_ID = "2010861312-e5Bjgf0m";
-
-    let workerListCache = [], partnerListCache = [], fieldListCache = [];
-    let allRecordsCache = [], allWorkLogsCache = [];
-    let currentDetailFilter = 'ALL';
-
-    const categoryOptions = {
-      "支出": ["肥料費", "農藥/資材費", "包材費", "種苗/資材", "設備維修/油錢", "雜項"],
-      "收入": ["果實銷售", "政府補助/獎勵金", "其他收入"]
+  // ======================= 單筆：查看／修改／複製／刪除 =======================
+  function openEntry(kind, id) {
+    const r = db[listOf(kind)].find(x => x.id === id); if (!r) return;
+    const rows = kind === 'record'
+      ? [['日期', dayText(r.date)], ['項目', `${r.type}・${r.category}`], ['客戶', r.partner], ['數量', `${r2(r.qty)} ${r.unit}`], ['單價', n(r.price) ? '$' + r.price : '還沒報價'], ['總金額', money(amtR(r))], ['田區', r.field], ['備註', r.note]]
+      : [['日期', dayText(r.date)], ['工作', r.taskDetail], ['時數', `${r.hours} 小時`], ['時薪', '$' + r.hourlyWage], ['工資', money(amtW(r))], ['田區', r.field]];
+    const m = sheet(kind === 'record' ? nameOf(r) : r.workerName, `<div class="num" style="margin-top:8px">${rows.filter(x => x[1]).map(([a, b]) => `<div class="line"><span class="small">${a}</span><span style="white-space:normal">${esc(b)}</span></div>`).join('')}</div>
+      <div class="acts"><button type="button" class="btn" data-a="edit">修改</button><button type="button" class="btn ghost" data-a="copy">複製一筆</button><button type="button" class="btn danger" data-a="del">刪除</button></div><div class="acts" style="margin-top:10px"><button type="button" class="btn ghost" data-close>關閉</button></div>`);
+    m.addEventListener('click', async e => {
+      const a = e.target.dataset.a; if (!a) return;
+      if (!r.id) return m.fail('後台還是舊版程式，請先更新 Code.gs。');
+      m.close();
+      if (a === 'edit') editEntry(kind, r);
+      if (a === 'copy') copyEntry(kind, r);
+      if (a === 'del' && await ask('刪除這筆？', kind === 'record' ? `${dayText(r.date)} ${nameOf(r)} ${money(amtR(r))}` : `${dayText(r.date)} ${r.workerName} ${money(amtW(r))}`, '刪除', true)) { toast('刪除中…'); removeNow(kind, [r.id]); }
+    });
+  }
+  function copyEntry(kind, r) {
+    if (kind === 'record') {
+      go('add'); setType(r.type === '收入' ? '收入' : '支出', r.category); $('aDate').value = today();
+      $('aPartner').innerHTML = opts(names('partners'), r.partner, '沒有指定'); $('aField').innerHTML = opts(db.fields, r.field);
+      $('items').innerHTML = ''; newItem(r); $('aNote').value = '';
+    } else {
+      go('work'); wName = r.workerName; workerChips(); $('wDate').value = today(); $('wHours').value = r.hours; $('wWage').value = r.hourlyWage; $('wTask').value = r.taskDetail; $('wField').innerHTML = opts(db.fields, r.field); wTotal();
+    }
+    toast('已複製，日期改成今天，確認後按「記下來」');
+  }
+  function editEntry(kind, r) {
+    const f = (k, l, h) => `<div><label for="e_${k}">${l}</label>${h}</div>`;
+    const inp = (k, t, v) => `<input id="e_${k}" ${t === 'number' ? 'type="number" inputmode="decimal" min="0" step="any"' : `type="${t}"`} value="${esc(v)}">`;
+    const sel = (k, o) => `<select id="e_${k}">${o}</select>`;
+    const rec = kind === 'record';
+    const m = sheet('修改', (rec
+      ? `<div class="two">${f('date', '日期', inp('date', 'date', r.date))}${f('type', '收支', sel('type', opts(['支出', '收入'], r.type)))}</div>${f('category', '項目', sel('category', opts(CATS[r.type] || [], r.category)))}<div id="e_pbox">${f('partner', '客戶', sel('partner', opts(names('partners'), r.partner, '沒有指定')))}</div>${f('itemName', '品項名稱', inp('itemName', 'text', r.itemName))}<div class="three">${f('qty', '數量', inp('qty', 'number', r.qty))}${f('unit', '單位', sel('unit', opts(UNITS, r.unit)))}${f('price', '單價', inp('price', 'number', n(r.price) || ''))}</div>${f('field', '田區', sel('field', opts(db.fields, r.field)))}${f('note', '備註', inp('note', 'text', r.note))}`
+      : `<div class="two">${f('date', '日期', inp('date', 'date', r.date))}${f('workerName', '工人', sel('workerName', opts(names('workers'), r.workerName)))}</div><div class="two">${f('hours', '時數', inp('hours', 'number', r.hours))}${f('hourlyWage', '時薪', inp('hourlyWage', 'number', r.hourlyWage))}</div>${f('taskDetail', '工作內容', inp('taskDetail', 'text', r.taskDetail))}${f('field', '田區', sel('field', opts(db.fields, r.field)))}`)
+      + `<div class="big num" id="e_sum" style="margin-top:16px"></div><div class="acts"><button type="button" class="btn ghost" data-close>取消</button><button type="button" class="btn" data-save>存起來</button></div>`);
+    const v = k => $('e_' + k).value;
+    const show = () => {
+      $('e_sum').textContent = money(Math.round(rec ? n(v('qty')) * n(v('price')) : n(v('hours')) * n(v('hourlyWage'))));
+      if (rec) $('e_pbox').hidden = v('type') !== '收入' && !r.partner;
     };
-
-    function escapeHtml(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function roundQty(num) {
-      return Math.round((Number(num) || 0) * 100) / 100;
-    }
-
-    function normalizeDate(d) {
-      if (!d) return '';
-      let s = String(d).trim().replace(/\//g, '-').split('T')[0].split(' ')[0];
-      let parts = s.split('-');
-      if (parts.length >= 3) {
-        let y = parts[0], m = parts[1].padStart(2, '0'), day = parts[2].padStart(2, '0');
-        return `${y}-${m}-${day}`;
-      }
-      return s;
-    }
-
-    window.onload = function() {
-      const now = new Date();
-      const year = now.getFullYear();
-      const month = String(now.getMonth() + 1).padStart(2, '0');
-      const day = String(now.getDate()).padStart(2, '0');
-      const today = `${year}-${month}-${day}`;
-      const firstDayOfMonth = `${year}-${month}-01`;
-
-      document.getElementById('recordDate').value = today;
-      document.getElementById('workLogDate').value = today;
-      document.getElementById('reportStartDate').value = firstDayOfMonth;
-      document.getElementById('reportEndDate').value = today;
-      document.getElementById('iqStartDate').value = firstDayOfMonth;
-      document.getElementById('iqEndDate').value = today;
-
-      resetItemBlocks();
-      onRecordTypeChange();
-      loadInitData();
-
-      if (typeof liff !== 'undefined' && LIFF_ID) {
-        liff.init({ liffId: LIFF_ID }).catch(err => console.log('LIFF init error:', err));
-      }
+    if (rec) $('e_type').onchange = () => { $('e_category').innerHTML = opts(CATS[v('type')], CATS[v('type')].includes(r.category) ? r.category : ''); show(); };
+    m.addEventListener('input', show); show();
+    m.querySelector('[data-save]').onclick = e => {
+      if (!v('date')) return m.fail('請選日期。');
+      if (n(v(rec ? 'qty' : 'hours')) <= 0) return m.fail((rec ? '數量' : '時數') + '要大於 0。');
+      const body = { action: rec ? 'updateRecord' : 'updateWorkLog', id: r.id };
+      (rec ? ['date', 'type', 'category', 'partner', 'itemName', 'qty', 'unit', 'price', 'field', 'note'] : ['date', 'workerName', 'hours', 'hourlyWage', 'taskDetail', 'field']).forEach(k => { body[k] = v(k); });
+      busy(e.currentTarget, async () => { const d = await api(body); put(kind, [d.record || d.workLog]); m.locked = false; m.close(); fillLists(); render(); toast('改好了'); }, m);
     };
-
-    function sendLineReceipt(receiptId, label) {
-      if (receiptId && typeof liff !== 'undefined' && liff.isInClient()) {
-        liff.sendMessages([{ type: 'text', text: `🍻 ${label} #${receiptId}` }])
-          .catch(err => console.log('發送回執失敗:', err));
-      }
-    }
-
-    function addMoreItem() {
-      const container = document.getElementById('itemListContainer');
-      const div = document.createElement('div');
-      div.className = 'item-block';
-      div.style.cssText = 'background: #f9f9f9; padding: 12px; border-radius: 8px; border: 1px dashed #b0bec5; margin-bottom: 10px; position: relative;';
-      div.innerHTML = `
-        <button type="button" onclick="this.parentElement.remove(); calcRecordTotal();" style="position: absolute; right: 8px; top: 8px; background: none; border: none; color: #c62828; font-size: 16px; cursor: pointer; font-weight: bold;">❌</button>
-        <label style="margin-top:0;">📦 品項名稱：</label>
-        <input type="text" class="item-name" placeholder="如: 黑牛牌肥料">
-        <div style="display: flex; gap: 8px; margin-top: 10px;">
-          <div style="flex: 1.5;">
-            <label style="margin-top:0;">🔢 數量：</label>
-            <input type="number" class="item-qty" value="1" oninput="calcRecordTotal()">
-          </div>
-          <div style="flex: 1.5;">
-            <label style="margin-top:0;">📦 單位：</label>
-            <select class="item-unit">
-              <option value="斤">斤</option>
-              <option value="公斤">公斤</option>
-              <option value="箱">箱</option>
-              <option value="包">包</option>
-              <option value="件">件</option>
-              <option value="罐">罐</option>
-              <option value="個">個</option>
-              <option value="分">分</option>
-            </select>
-          </div>
-          <div style="flex: 2;">
-            <label style="margin-top:0;">💵 單價：</label>
-            <input type="number" class="item-price" placeholder="如: 350" oninput="calcRecordTotal()">
-          </div>
-        </div>
-      `;
-      container.appendChild(div);
-    }
-
-    function resetItemBlocks() {
-      const container = document.getElementById('itemListContainer');
-      container.innerHTML = '';
-      addMoreItem();
-      container.querySelector('button').style.display = 'none';
-      calcRecordTotal();
-    }
-
-    function onRecordTypeChange() {
-      const type = document.getElementById('recordType').value;
-      const partnerBox = document.getElementById('partnerContainer');
-      const categorySelect = document.getElementById('recordCategory');
-
-      categorySelect.innerHTML = '';
-      categoryOptions[type].forEach(cat => {
-        categorySelect.innerHTML += `<option value="${cat}">${cat}</option>`;
-      });
-
-      if (type === '收入') partnerBox.style.display = 'block';
-      else { partnerBox.style.display = 'none'; document.getElementById('recordPartner').value = ''; }
-    }
-
-    function loadInitData() {
-      fetch(`${GAS_API_URL}?action=getInitData`)
-        .then(res => res.json())
-        .then(data => {
-          workerListCache = data.workers || [];
-          partnerListCache = data.partners || [];
-          fieldListCache = data.fields || [];
-          allRecordsCache = data.allRecords || [];
-          allWorkLogsCache = data.allWorkLogs || [];
-
-          let fieldOptionHtml = '<option value="">-- 所有田區 --</option>';
-          let fieldFormHtml = '<option value="通用田區">通用田區</option>';
-          fieldListCache.forEach(f => {
-            fieldOptionHtml += `<option value="${f}">${f}</option>`;
-            fieldFormHtml += `<option value="${f}">${f}</option>`;
-          });
-          document.getElementById('recordField').innerHTML = fieldFormHtml;
-          document.getElementById('workLogField').innerHTML = fieldFormHtml;
-          document.getElementById('queryPartnerField').innerHTML = fieldOptionHtml;
-          document.getElementById('reportFieldSelect').innerHTML = fieldOptionHtml;
-          document.getElementById('iqFieldSelect').innerHTML = fieldOptionHtml;
-
-          const workerSelect = document.getElementById('workLogWorker');
-          workerSelect.innerHTML = '<option value="">-- 請選擇工人 --</option>';
-          workerListCache.forEach(w => workerSelect.innerHTML += `<option value="${w.name}">${w.name}</option>`);
-
-          const partnerSelect = document.getElementById('recordPartner');
-          partnerSelect.innerHTML = '<option value="">-- 請選擇客戶 (可不選) --</option>';
-          partnerListCache.forEach(p => partnerSelect.innerHTML += `<option value="${p.name}">${p.name}</option>`);
-
-          const queryPartnerSelect = document.getElementById('queryPartnerSelect');
-          queryPartnerSelect.innerHTML = '<option value="">-- 請選擇客戶/廠商/工人 --</option>';
-          partnerListCache.forEach(p => queryPartnerSelect.innerHTML += `<option value="${p.name}">🏬 客戶 - ${p.name}</option>`);
-          workerListCache.forEach(w => queryPartnerSelect.innerHTML += `<option value="${w.name}">👷 工人 - ${w.name}</option>`);
-
-          renderPendingPrices();
-          renderIqHotTags();
-
-          if (document.getElementById('tab3').style.display !== 'none') queryPartnerData();
-          if (document.getElementById('tab4').style.display !== 'none') queryMonthlyReport();
-          if (document.getElementById('tab5').style.display !== 'none') queryItemStats();
-        }).catch(err => alert("⚠️ 連線或讀取失敗，請確認 GAS 網址與網路連線。"));
-    }
-
-    function renderPendingPrices() {
-      const section = document.getElementById('pendingPriceSection');
-      const listDiv = document.getElementById('pendingPriceList');
-      const badge = document.getElementById('pendingCountBadge');
-      if (!section || !listDiv) return;
-
-      const pendingItems = allRecordsCache.filter(r =>
-        r.rowIndex &&
-        (String(r.type).trim() === '收入' || String(r.category).trim() === '果實銷售') &&
-        Number(r.qty) > 0 &&
-        (!r.price || Number(r.price) === 0)
-      );
-
-      if (pendingItems.length === 0) {
-        section.style.display = 'none';
-        return;
-      }
-
-      section.style.display = 'block';
-      badge.innerText = `${pendingItems.length} 筆`;
-      listDiv.innerHTML = '';
-
-      pendingItems.forEach(item => {
-        const card = document.createElement('div');
-        card.style.cssText = 'background: #fff; border: 1px solid #fcd34d; border-radius: 8px; padding: 10px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;';
-        card.innerHTML = `
-          <div style="flex: 1; min-width: 160px;">
-            <div style="font-weight: bold; color: #1f2937; font-size: 15px;">
-              📅 ${normalizeDate(item.date)}｜🏬 ${item.partner || '未填客戶'}
-            </div>
-            <div style="font-size: 13px; color: #4b5563; margin-top: 3px;">
-              📦 <b>${item.itemName || '果實銷售'}</b>：<span style="color: #d97706; font-weight: bold;">${item.qty} ${item.unit}</span>
-              <span style="color: #6b7280;">(${item.field})</span>
-            </div>
-            ${item.note ? `<div style="font-size: 12px; color: #9ca3af; margin-top: 2px;">📝 備註：${item.note}</div>` : ''}
-          </div>
-          <div style="display: flex; align-items: center; gap: 6px;">
-            <input type="number" id="newPrice_${item.rowIndex}" placeholder="輸入單價" step="0.1"
-              style="width: 95px; padding: 7px 8px; margin-top: 0; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px;" />
-            <button type="button" id="btnPrice_${item.rowIndex}" onclick="submitNewPrice(${item.rowIndex})"
-              style="background: #d97706; color: #fff; border: none; border-radius: 6px; padding: 8px 12px; font-weight: bold; cursor: pointer; white-space: nowrap; font-size: 14px;">
-              ✅ 補價
-            </button>
-          </div>
-        `;
-        listDiv.appendChild(card);
-      });
-    }
-
-    async function submitNewPrice(rowIndex) {
-      const targetItem = allRecordsCache.find(r => r.rowIndex === rowIndex);
-      if (!targetItem) return alert('找不到該筆紀錄，請重新整理頁面。');
-
-      const inputEl = document.getElementById(`newPrice_${rowIndex}`);
-      const btnEl = document.getElementById(`btnPrice_${rowIndex}`);
-      const newPrice = parseFloat(inputEl.value);
-
-      if (!newPrice || newPrice <= 0) {
-        return alert('⚠️ 請輸入大於 0 的實際單價！');
-      }
-
-      const qty = parseFloat(targetItem.qty) || 0;
-      const itemName = targetItem.itemName || '果實銷售';
-      const estimatedTotal = Math.round(qty * newPrice);
-
-      if (!confirm(`確定將「${itemName} (${qty} ${targetItem.unit})」的單價補為 $${newPrice} 元嗎？\n結算總金額將更新為：$${estimatedTotal.toLocaleString()} 元`)) {
-        return;
-      }
-
-      try {
-        inputEl.disabled = true;
-        btnEl.disabled = true;
-        btnEl.innerText = '⏳...';
-
-        const response = await fetch(GAS_API_URL, {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'updatePrice',
-            rowIndex: rowIndex,
-            newPrice: newPrice
-          })
-        });
-        const res = await response.json();
-
-        if (res.status === 'success') {
-          alert(`🎉 補價成功！本筆總金額已更新為 $${res.totalAmount.toLocaleString()} 元`);
-          loadInitData();
-        } else {
-          alert('❌ 更新失敗：' + (res.message || '未知錯誤'));
-          inputEl.disabled = false;
-          btnEl.disabled = false;
-          btnEl.innerText = '✅ 補價';
-        }
-      } catch (err) {
-        alert('❌ 網路連線異常，請稍後再試！');
-        inputEl.disabled = false;
-        btnEl.disabled = false;
-        btnEl.innerText = '✅ 補價';
-      }
-    }
-
-    function switchTab(tabId) {
-      ['tab1', 'tab2', 'tab3', 'tab4', 'tab5'].forEach(id => document.getElementById(id).style.display = 'none');
-      ['btnTab1', 'btnTab2', 'btnTab3', 'btnTab4', 'btnTab5'].forEach(id => document.getElementById(id).classList.remove('active'));
-      document.getElementById(tabId).style.display = 'block';
-      document.getElementById('btn' + tabId.charAt(0).toUpperCase() + tabId.slice(1)).classList.add('active');
-      if (tabId === 'tab3') queryPartnerData();
-      if (tabId === 'tab4') queryMonthlyReport();
-      if (tabId === 'tab5') { renderIqHotTags(); queryItemStats(); }
-    }
-
-    function calcRecordTotal() {
-      let total = 0;
-      document.querySelectorAll('.item-block').forEach(block => {
-        const p = parseFloat(block.querySelector('.item-price').value) || 0;
-        const q = parseFloat(block.querySelector('.item-qty').value) || 0;
-        total += (p * q);
-      });
-      document.getElementById('showRecordTotal').innerText = total.toLocaleString();
-    }
-
-    function onWorkerChange() {
-      const worker = workerListCache.find(w => w.name === document.getElementById('workLogWorker').value);
-      if (worker && worker.defaultWage) document.getElementById('workLogHourlyWage').value = worker.defaultWage;
-      calcWorkWage();
-    }
-
-    function calcWorkWage() {
-      const hours = parseFloat(document.getElementById('workLogHours').value) || 0;
-      const wage = parseFloat(document.getElementById('workLogHourlyWage').value) || 0;
-      document.getElementById('showDailyWage').innerText = (hours * wage).toLocaleString();
-    }
-
-    function queryPartnerData() {
-      const targetPartner = document.getElementById('queryPartnerSelect').value;
-      const targetField = document.getElementById('queryPartnerField').value;
-      const summaryBox = document.getElementById('partnerSummaryBox');
-      const listDiv = document.getElementById('partnerRecordsList');
-
-      if (!targetPartner) {
-        summaryBox.style.display = 'none';
-        listDiv.innerHTML = '<p style="text-align:center; color:#888;">請選擇上方對帳對象</p>';
-        return;
-      }
-
-      let filteredRecords = allRecordsCache.filter(r => String(r.partner).trim() === String(targetPartner).trim());
-      let filteredWorkLogs = allWorkLogsCache.filter(w => String(w.workerName).trim() === String(targetPartner).trim());
-
-      if (targetField) {
-        filteredRecords = filteredRecords.filter(r => String(r.field).trim() === String(targetField).trim());
-        filteredWorkLogs = filteredWorkLogs.filter(w => String(w.field).trim() === String(targetField).trim());
-      }
-
-      let incomeSum = 0, expenseSum = 0, html = '';
-      let fruitQty = {};
-
-      filteredRecords.forEach(r => {
-        const amt = parseFloat(r.totalAmount) || (parseFloat(r.price) * parseFloat(r.qty)) || 0;
-        const rDate = normalizeDate(r.date);
-        const rType = String(r.type).trim();
-        
-        if (rType === '收入') {
-          incomeSum += amt;
-          if (r.category === '果實銷售') {
-            let u = String(r.unit).trim() || '斤';
-            fruitQty[u] = (fruitQty[u] || 0) + (parseFloat(r.qty) || 0);
-          }
-
-          html += `<div class="list-item-card">
-            <div style="font-size:12px; color:#777;">📅 ${rDate} | 🌱 ${r.field}</div>
-            <div style="font-weight:bold; font-size:15px; margin:2px 0;">${r.category} - ${r.itemName || '果實銷售'} (${r.qty} ${r.unit} × $${r.price})</div>
-            <div style="color:#2e7d32; font-weight:bold;">🟢 收入：+$${amt.toLocaleString()} 元</div>
-          </div>`;
-        } else {
-          expenseSum += amt;
-          html += `<div class="list-item-card">
-            <div style="font-size:12px; color:#777;">📅 ${rDate} | 🌱 ${r.field}</div>
-            <div style="font-weight:bold; font-size:15px; margin:2px 0;">${r.category} - ${r.itemName || '一般資材'} (${r.qty} ${r.unit} × $${r.price})</div>
-            <div style="color:#c62828; font-weight:bold;">🔴 支出：-$${amt.toLocaleString()} 元</div>
-          </div>`;
-        }
-      });
-
-      filteredWorkLogs.forEach(w => {
-        const amt = parseFloat(w.dailyWage) || (parseFloat(w.hours) * parseFloat(w.hourlyWage)) || 0;
-        const wDate = normalizeDate(w.date);
-        expenseSum += amt;
-        html += `<div class="list-item-card">
-          <div style="font-size:12px; color:#777;">📅 ${wDate} | 🌱 ${w.field}</div>
-          <div style="font-weight:bold; font-size:15px; margin:2px 0;">👷 點工 - ${w.taskDetail || '農事'} (${w.hours}小時 × $${w.hourlyWage})</div>
-          <div style="color:#c62828; font-weight:bold;">🔴 工資支出：-$${amt.toLocaleString()} 元</div>
-        </div>`;
-      });
-
-      const netTotal = incomeSum - expenseSum;
-      document.getElementById('partnerTotalCount').innerText = filteredRecords.length + filteredWorkLogs.length;
-      document.getElementById('partnerIncomeSum').innerText = incomeSum.toLocaleString();
-      document.getElementById('partnerExpenseSum').innerText = expenseSum.toLocaleString();
-      
-      let fruitQtyStr = Object.entries(fruitQty).map(([u, q]) => `${q} ${u}`).join(' / ');
-      document.getElementById('partnerFruitWeight').innerText = fruitQtyStr || '0 斤';
-
-      const netElem = document.getElementById('partnerNetTotal');
-      if (netTotal >= 0) { netElem.style.color = '#2e7d32'; netElem.innerText = '+$' + netTotal.toLocaleString(); } 
-      else { netElem.style.color = '#c62828'; netElem.innerText = '-$' + Math.abs(netTotal).toLocaleString(); }
-
-      summaryBox.style.display = 'block';
-      listDiv.innerHTML = (filteredRecords.length > 0 || filteredWorkLogs.length > 0) ? html : '<p style="text-align:center; color:#888;">該對象尚無交易或點工紀錄</p>';
-    }
-
-    function queryMonthlyReport() {
-      const startStr = document.getElementById('reportStartDate').value;
-      const endStr = document.getElementById('reportEndDate').value;
-      const targetField = document.getElementById('reportFieldSelect').value;
-      if (!startStr || !endStr) return;
-
-      let incomeSum = 0, expenseSum = 0, wageSum = 0;
-      let customerFruitQty = {}; 
-      let totalFruitQty = {};
-
-      allRecordsCache.forEach(r => {
-        const rDate = normalizeDate(r.date);
-        const rType = String(r.type).trim();
-        if (rDate >= startStr && rDate <= endStr) {
-          if (!targetField || String(r.field).trim() === String(targetField).trim()) {
-            const amt = parseFloat(r.totalAmount) || (parseFloat(r.price) * parseFloat(r.qty)) || 0;
-            if (rType === '收入') {
-              incomeSum += amt;
-              if (r.category === '果實銷售') {
-                let p = String(r.partner).trim() || '未指定客戶';
-                let u = String(r.unit).trim() || '斤';
-                let q = parseFloat(r.qty) || 0;
-                
-                if (!customerFruitQty[p]) customerFruitQty[p] = {};
-                customerFruitQty[p][u] = (customerFruitQty[p][u] || 0) + q;
-                totalFruitQty[u] = (totalFruitQty[u] || 0) + q;
-              }
-            }
-            else if (rType === '支出') {
-              expenseSum += amt;
-            }
-          }
-        }
-      });
-
-      allWorkLogsCache.forEach(w => {
-        const wDate = normalizeDate(w.date);
-        if (wDate >= startStr && wDate <= endStr) {
-          if (!targetField || String(w.field).trim() === String(targetField).trim()) {
-            wageSum += parseFloat(w.dailyWage) || (parseFloat(w.hours) * parseFloat(w.hourlyWage)) || 0;
-          }
-        }
-      });
-
-      const netProfit = incomeSum - expenseSum - wageSum;
-      document.getElementById('monthIncome').innerText = incomeSum.toLocaleString();
-      document.getElementById('monthExpense').innerText = expenseSum.toLocaleString();
-      document.getElementById('monthWages').innerText = wageSum.toLocaleString();
-      
-      const netElem = document.getElementById('monthNetProfit');
-      netElem.innerText = (netProfit >= 0 ? '+$' : '-$') + Math.abs(netProfit).toLocaleString();
-      netElem.style.color = netProfit >= 0 ? '#1b5e20' : '#c62828';
-
-      let fruitHtml = '';
-      for (const [partner, units] of Object.entries(customerFruitQty)) {
-        let unitStr = Object.entries(units).map(([u, q]) => `${q} ${u}`).join(' / ');
-        fruitHtml += `<div style="padding: 6px 0; border-bottom: 1px dashed #ffcc80;">🏬 <b>${partner}</b>：${unitStr}</div>`;
-      }
-      if (!fruitHtml) fruitHtml = '<div style="color:#888;">此區間無果實銷售紀錄</div>';
-      
-      let totalFruitStr = Object.entries(totalFruitQty).map(([u, q]) => `${q} ${u}`).join(' / ');
-      if (totalFruitStr) fruitHtml += `<div style="padding-top: 8px; font-weight: bold; color: #d84315;">📈 總計出貨：${totalFruitStr}</div>`;
-      
-      document.getElementById('customerFruitList').innerHTML = fruitHtml;
-
-      filterReportDetails(currentDetailFilter);
-    }
-
-    function filterReportDetails(type) {
-      currentDetailFilter = type;
-      ['ALL', 'Income', 'Expense', 'Wage'].forEach(t => {
-        const btn = document.getElementById('btnDetail' + t);
-        if (btn) btn.classList.remove('active');
-      });
-      if (type === 'ALL') document.getElementById('btnDetailALL').classList.add('active');
-      if (type === '收入') document.getElementById('btnDetailIncome').classList.add('active');
-      if (type === '支出') document.getElementById('btnDetailExpense').classList.add('active');
-      if (type === '工資') document.getElementById('btnDetailWage').classList.add('active');
-
-      const startStr = document.getElementById('reportStartDate').value;
-      const endStr = document.getElementById('reportEndDate').value;
-      const targetField = document.getElementById('reportFieldSelect').value;
-      const listDiv = document.getElementById('reportDetailList');
-      let html = '';
-
-      if (type === 'ALL' || type === '收入' || type === '支出') {
-        allRecordsCache.forEach(r => {
-          const rDate = normalizeDate(r.date);
-          const rType = String(r.type).trim();
-          if (rDate >= startStr && rDate <= endStr && (!targetField || String(r.field).trim() === String(targetField).trim())) {
-            if (type === 'ALL' || rType === type) {
-              const isInc = rType === '收入';
-              const amt = parseFloat(r.totalAmount) || (parseFloat(r.price) * parseFloat(r.qty)) || 0;
-              html += `<div class="list-item-card">
-                <div style="font-size:12px; color:#777;">📅 ${rDate} | 🌱 ${r.field} ${r.partner ? '| 🏬 ' + r.partner : ''}</div>
-                <div style="font-weight:bold; font-size:15px; margin:2px 0;">${r.category} - ${r.itemName || '項目'} (${r.qty} ${r.unit} × $${r.price})</div>
-                <div style="color:${isInc ? '#2e7d32' : '#c62828'}; font-weight:bold;">${isInc ? '🟢 收入' : '🔴 支出'}：${isInc ? '+' : '-'}$${amt.toLocaleString()} 元</div>
-              </div>`;
-            }
-          }
-        });
-      }
-
-      if (type === 'ALL' || type === '工資') {
-        allWorkLogsCache.forEach(w => {
-          const wDate = normalizeDate(w.date);
-          if (wDate >= startStr && wDate <= endStr && (!targetField || String(w.field).trim() === String(targetField).trim())) {
-            const wage = parseFloat(w.dailyWage) || (parseFloat(w.hours) * parseFloat(w.hourlyWage)) || 0;
-            html += `<div class="list-item-card">
-              <div style="font-size:12px; color:#777;">📅 ${wDate} | 🌱 ${w.field}</div>
-              <div style="font-weight:bold; font-size:15px; margin:2px 0;">👷 工人：${w.workerName} (${w.taskDetail || '點工'})</div>
-              <div style="color:#1565c0; font-weight:bold;">🔵 工資支出：-$${wage.toLocaleString()} 元 (${w.hours}小時)</div>
-            </div>`;
-          }
-        });
-      }
-
-      listDiv.innerHTML = html || '<p style="text-align:center; color:#888;">該區間與條件下無紀錄</p>';
-    }
-
-    // =========================================================
-    // 📦 品項名稱查詢與統計邏輯（純前端即時運算）
-    // =========================================================
-    function renderIqHotTags() {
-      const wrap = document.getElementById('iqHotTags');
-      if (!wrap) return;
-      const freq = {};
-      allRecordsCache.forEach(r => {
-        const name = String(r.itemName || '').trim();
-        if (name) freq[name] = (freq[name] || 0) + 1;
-      });
-      const topNames = Object.entries(freq)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 12)
-        .map(([n]) => n);
-
-      if (topNames.length === 0) {
-        wrap.innerHTML = '';
-        return;
-      }
-      wrap.innerHTML = topNames.map(name =>
-        `<button type="button" class="iq-tag-chip" data-name="${escapeHtml(name)}" onclick="pickIqTag(this)">${escapeHtml(name)}</button>`
-      ).join('');
-    }
-
-    function pickIqTag(btn) {
-      document.getElementById('iqKeyword').value = btn.getAttribute('data-name') || '';
-      queryItemStats();
-    }
-
-    function clearItemQuery() {
-      document.getElementById('iqKeyword').value = '';
-      queryItemStats();
-    }
-
-    function setIqDateRange(mode) {
-      const now = new Date();
-      const yyyy = now.getFullYear();
-      const mm = String(now.getMonth() + 1).padStart(2, '0');
-      const dd = String(now.getDate()).padStart(2, '0');
-      const today = `${yyyy}-${mm}-${dd}`;
-
-      ['iqRangeMonth', 'iqRangeYear', 'iqRangeAll'].forEach(id => {
-        document.getElementById(id).classList.remove('active');
-      });
-
-      if (mode === 'month') {
-        document.getElementById('iqStartDate').value = `${yyyy}-${mm}-01`;
-        document.getElementById('iqEndDate').value = today;
-        document.getElementById('iqRangeMonth').classList.add('active');
-      } else if (mode === 'year') {
-        document.getElementById('iqStartDate').value = `${yyyy}-01-01`;
-        document.getElementById('iqEndDate').value = today;
-        document.getElementById('iqRangeYear').classList.add('active');
-      } else {
-        document.getElementById('iqStartDate').value = '';
-        document.getElementById('iqEndDate').value = '';
-        document.getElementById('iqRangeAll').classList.add('active');
-      }
-      queryItemStats();
-    }
-
-    function onIqManualDateChange() {
-      ['iqRangeMonth', 'iqRangeYear', 'iqRangeAll'].forEach(id => {
-        document.getElementById(id).classList.remove('active');
-      });
-      queryItemStats();
-    }
-
-    function queryItemStats() {
-      const kw = (document.getElementById('iqKeyword').value || '').trim().toLowerCase();
-      const startStr = document.getElementById('iqStartDate').value;
-      const endStr = document.getElementById('iqEndDate').value;
-      const typeFilter = document.getElementById('iqTypeSelect').value;
-      const fieldFilter = document.getElementById('iqFieldSelect').value;
-
-      const filtered = allRecordsCache.filter(r => {
-        const rDate = normalizeDate(r.date);
-        const rType = String(r.type || '').trim();
-        const rField = String(r.field || '').trim();
-        const rName = String(r.itemName || '').trim();
-
-        const matchKw = !kw || rName.toLowerCase().includes(kw);
-        const matchStart = !startStr || (rDate && rDate >= startStr);
-        const matchEnd = !endStr || (rDate && rDate <= endStr);
-        const matchType = (typeFilter === 'ALL') || (rType === typeFilter);
-        const matchField = !fieldFilter || (rField === fieldFilter);
-        return matchKw && matchStart && matchEnd && matchType && matchField;
-      });
-
-      let totalAmount = 0, incomeSum = 0, expenseSum = 0;
-      const unitTotals = {};
-      const groupMap = {};
-
-      filtered.forEach(r => {
-        const rType = String(r.type || '').trim() || '支出';
-        const displayName = String(r.itemName || '').trim() || r.category || '未命名品項';
-        const qty = parseFloat(r.qty) || 0;
-        const unit = String(r.unit || '').trim() || '個';
-        const amt = parseFloat(r.totalAmount) || (parseFloat(r.price) * qty) || 0;
-
-        totalAmount += amt;
-        if (rType === '收入') incomeSum += amt;
-        else expenseSum += amt;
-
-        unitTotals[unit] = (unitTotals[unit] || 0) + qty;
-
-        const gKey = `${displayName}|||${rType}|||${unit}`;
-        if (!groupMap[gKey]) {
-          groupMap[gKey] = { itemName: displayName, type: rType, unit: unit, count: 0, totalQty: 0, totalAmount: 0 };
-        }
-        groupMap[gKey].count += 1;
-        groupMap[gKey].totalQty += qty;
-        groupMap[gKey].totalAmount += amt;
-      });
-
-      document.getElementById('iqCount').innerText = `${filtered.length} 筆`;
-      document.getElementById('iqTotalAmount').innerText = `$${Math.round(totalAmount).toLocaleString()}`;
-
-      const splitEl = document.getElementById('iqAmountSplit');
-      if (incomeSum > 0 && expenseSum > 0) {
-        splitEl.innerText = `收入 $${Math.round(incomeSum).toLocaleString()} / 支出 $${Math.round(expenseSum).toLocaleString()}`;
-      } else {
-        splitEl.innerText = '';
-      }
-
-      const unitEntries = Object.entries(unitTotals);
-      document.getElementById('iqTotalUnits').innerText = unitEntries.length === 0
-        ? '無符合資料'
-        : unitEntries.map(([u, q]) => `${roundQty(q)} ${u}`).join('、');
-
-      const groups = Object.values(groupMap).sort((a, b) => b.totalAmount - a.totalAmount);
-      const groupDiv = document.getElementById('iqGroupList');
-      if (groups.length === 0) {
-        groupDiv.innerHTML = '<p style="text-align:center; color:#888; padding:10px 0;">查無符合條件的品項</p>';
-      } else {
-        groupDiv.innerHTML = groups.map(g => {
-          const isInc = g.type === '收入';
-          return `
-            <div class="iq-group-card" data-name="${escapeHtml(g.itemName)}" onclick="pickIqTag(this)">
-              <div>
-                <div style="font-weight:bold; font-size:15px;">
-                  ${escapeHtml(g.itemName)}
-                  <span class="${isInc ? 'iq-badge-in' : 'iq-badge-out'}">${escapeHtml(g.type)}</span>
-                </div>
-                <div style="font-size:13px; color:#555; margin-top:3px;">
-                  共 ${g.count} 筆 ｜ 累計 <b>${roundQty(g.totalQty)} ${escapeHtml(g.unit)}</b>
-                </div>
-              </div>
-              <div style="font-size:16px; font-weight:bold; color:${isInc ? '#2e7d32' : '#c62828'}; white-space:nowrap;">
-                $${Math.round(g.totalAmount).toLocaleString()}
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-
-      const detailDiv = document.getElementById('iqDetailList');
-      if (filtered.length === 0) {
-        detailDiv.innerHTML = '<p style="text-align:center; color:#888; padding:10px 0;">無交易明細</p>';
-      } else {
-        const sortedDetails = [...filtered].sort((a, b) => normalizeDate(b.date).localeCompare(normalizeDate(a.date)));
-        const displayRows = sortedDetails.slice(0, 100);
-        let html = displayRows.map(r => {
-          const rDate = normalizeDate(r.date);
-          const isInc = String(r.type).trim() === '收入';
-          const amt = parseFloat(r.totalAmount) || (parseFloat(r.price) * parseFloat(r.qty)) || 0;
-          return `
-            <div class="list-item-card">
-              <div style="font-size:12px; color:#777;">📅 ${escapeHtml(rDate)} | 🌱 ${escapeHtml(r.field)}${r.partner ? ' | 🏬 ' + escapeHtml(r.partner) : ''}</div>
-              <div style="font-weight:bold; font-size:15px; margin:2px 0;">${escapeHtml(r.category)} - ${escapeHtml(r.itemName || '未命名品項')} (${roundQty(r.qty)} ${escapeHtml(r.unit)} × $${r.price})</div>
-              <div style="color:${isInc ? '#2e7d32' : '#c62828'}; font-weight:bold;">${isInc ? '🟢 收入' : '🔴 支出'}：${isInc ? '+' : '-'}$${Math.round(amt).toLocaleString()} 元</div>
-              ${r.note ? `<div style="font-size:12px; color:#888; margin-top:2px;">📝 備註：${escapeHtml(r.note)}</div>` : ''}
-            </div>
-          `;
-        }).join('');
-
-        if (sortedDetails.length > 100) {
-          html += `<p style="text-align:center; color:#888; font-size:13px;">僅顯示最新 100 筆（共 ${sortedDetails.length} 筆），可縮小日期區間查看</p>`;
-        }
-        detailDiv.innerHTML = html;
-      }
-    }
-
-    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
-    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-
-    function submitNewWorker() {
-      const name = document.getElementById('newWorkerName').value.trim();
-      const wage = document.getElementById('newWorkerWage').value.trim();
-      if (!name) return alert('請輸入工人姓名！');
-      fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({ action: 'addWorker', workerName: name, defaultWage: wage }) }).then(() => {
-        alert('成功新增工人：' + name); closeModal('modalAddWorker'); document.getElementById('newWorkerName').value = ''; loadInitData();
-      });
-    }
-
-    function submitNewPartner() {
-      const name = document.getElementById('newPartnerName').value.trim();
-      const category = document.getElementById('newPartnerCategory').value;
-      if (!name) return alert('請輸入名稱！');
-      fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({ action: 'addPartner', partnerName: name, category: category }) }).then(() => {
-        alert('成功新增客戶：' + name); closeModal('modalAddPartner'); document.getElementById('newPartnerName').value = ''; loadInitData();
-      });
-    }
-
-    function submitNewField() {
-      const name = document.getElementById('newFieldName').value.trim();
-      if (!name) return alert('請輸入田區名稱！');
-      fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({ action: 'addField', fieldName: name }) }).then(() => {
-        alert('成功新增田區：' + name); closeModal('modalAddField'); document.getElementById('newFieldName').value = ''; loadInitData();
-      });
-    }
-
-    function submitRecord() {
-      const date = document.getElementById('recordDate').value;
-      const type = document.getElementById('recordType').value;
-      const partner = document.getElementById('recordPartner').value;
-      const category = document.getElementById('recordCategory').value;
-      const field = document.getElementById('recordField').value;
-      const note = document.getElementById('recordNote').value.trim();
-
-      if (!date) return alert('請填寫交易日期！');
-
-      const items = [];
-      document.querySelectorAll('.item-block').forEach(block => {
-        const itemName = block.querySelector('.item-name').value.trim();
-        const qty = parseFloat(block.querySelector('.item-qty').value) || 0;
-        const unit = block.querySelector('.item-unit').value;
-        const price = parseFloat(block.querySelector('.item-price').value) || 0;
-        items.push({ itemName, qty, unit, price });
-      });
-
-      if (items.length === 0) return alert('⚠️ 至少需要一個品項喔！');
-
-      const btn = document.getElementById('submitBtn');
-      btn.innerText = '⏳ 資料寫入中...';
-      btn.disabled = true;
-
-      fetch(GAS_API_URL, {
-        method: 'POST',
-        body: JSON.stringify({
-          action: 'addRecord', 
-          date: date, 
-          type: type,
-          partner: partner, 
-          category: category,
-          field: field, 
-          note: note,
-          items: items
-        })
-      }).then(res => res.json()).then(data => {
-        sendLineReceipt(data.receiptId, '記帳回執');
-        alert('🎉 記帳成功！總金額：$' + data.totalAmount + ' 元');
-        resetItemBlocks();
-        document.getElementById('recordNote').value = '';
-        loadInitData();
-      }).finally(() => {
-        btn.innerText = '🚀 送出整批記帳';
-        btn.disabled = false;
-      });
-    }
-
-    function submitWorkLog() {
-      const date = document.getElementById('workLogDate').value, workerName = document.getElementById('workLogWorker').value, hours = document.getElementById('workLogHours').value, hourlyWage = document.getElementById('workLogHourlyWage').value;
-      if (!date || !workerName || !hours) return alert('請填寫完整點工資訊！');
-      fetch(GAS_API_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'addWorkLog', date: date, workerName: workerName, field: document.getElementById('workLogField').value, taskDetail: document.getElementById('workLogTask').value, hours: hours, hourlyWage: hourlyWage })
-      }).then(res => res.json()).then(data => {
-        sendLineReceipt(data.receiptId, '點工回執');
-        alert(`🎉 成功紀錄 ${workerName} 點工！當日工資：$` + (hours * hourlyWage) + ' 元');
-        document.getElementById('workLogTask').value = '';
-        loadInitData();
-      });
-    }
-  </script>
+  }
+
+  // ======================= 待補價 =======================
+  const pendings = () => db.records.filter(isPending).sort((a, b) => a.date.localeCompare(b.date));
+  $('pendingBtn').onclick = () => {
+    const m = sheet('等盤商報價', '<div class="small">填上單價就會自動算總金額</div><div data-list class="num"></div><div class="acts"><button type="button" class="btn ghost" data-close>關閉</button></div>');
+    const list = m.querySelector('[data-list]');
+    list.innerHTML = pendings().map(r => `<div class="item" data-id="${esc(r.id)}" style="padding:12px 0 0"><b>${esc(nameOf(r))} ${r2(r.qty)} ${esc(r.unit)}</b><div class="small">${esc(dayText(r.date))}・${esc(r.partner || '沒填客戶')}・${esc(r.field)}${r.note ? '・' + esc(r.note) : ''}</div><div class="row" style="margin-top:8px"><input type="number" inputmode="decimal" min="0" step="any" placeholder="每${esc(r.unit)}多少錢" aria-label="${esc(nameOf(r))}單價"><button type="button" class="btn" style="flex:none">補價</button></div><div class="hint"></div></div>`).join('');
+    list.oninput = e => { const d = e.target.closest('.item'), r = db.records.find(x => x.id === d.dataset.id); d.querySelector('.hint').textContent = n(e.target.value) > 0 ? `${r2(r.qty)} × ${n(e.target.value)} = ${money(Math.round(n(r.qty) * n(e.target.value)))}` : ''; };
+    list.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const d = b.closest('.item'), p = n(d.querySelector('input').value);
+      if (p <= 0) return m.fail('單價要大於 0。');
+      m.querySelector('.err')?.remove();
+      busy(b, async () => { const o = await api({ action: 'updatePrice', id: d.dataset.id, newPrice: p }); put('record', [o.record]); d.remove(); render(); toast(`補好了，${money(o.totalAmount)}`); if (!list.children.length) { m.locked = false; m.close(); } }, m);
+    };
+  };
+
+  // ======================= 新增名單 =======================
+  document.addEventListener('click', e => {
+    const kind = e.target.dataset && e.target.dataset.new; if (!kind) return;
+    const c = { partner: ['新增客戶', '客戶名稱', '例如：合作社'], worker: ['新增工人', '工人姓名', '例如：阿豪'], field: ['新增田區', '田區名稱', '例如：A1 網室'] }[kind];
+    const m = sheet(c[0], `<label for="nName">${c[1]}</label><input id="nName" placeholder="${c[2]}">` +
+      (kind === 'worker' ? '<label for="nWage">平常時薪</label><input id="nWage" type="number" inputmode="decimal" min="0" value="200">' : '') +
+      (kind === 'partner' ? '<label for="nCat">類別</label><select id="nCat"><option value="水果盤商">水果盤商／客戶</option><option value="其他">其他</option></select>' : '') +
+      '<div class="acts"><button type="button" class="btn ghost" data-close>取消</button><button type="button" class="btn" data-ok>新增</button></div>');
+    m.querySelector('[data-ok]').onclick = ev => {
+      const name = $('nName').value.trim(); if (!name) return m.fail('請輸入' + c[1] + '。');
+      busy(ev.currentTarget, async () => {
+        if (kind === 'partner') { const category = $('nCat').value; await api({ action: 'addPartner', partnerName: name, category }); db.partners.push({ name, category }); fillLists(); $('aPartner').value = name; }
+        if (kind === 'worker') { const w = n($('nWage').value) || 200; await api({ action: 'addWorker', workerName: name, defaultWage: w }); db.workers.push({ name, defaultWage: w }); wName = name; $('wWage').value = w; fillLists(); wTotal(); }
+        if (kind === 'field') { await api({ action: 'addField', fieldName: name }); db.fields.push(name); fillLists(); $(tab === 'work' ? 'wField' : 'aField').value = name; }
+        m.locked = false; m.close(); toast('已新增「' + name + '」');
+      }, m);
+    };
+    $('nName').focus();
+  });
+
+  // ======================= 期間 =======================
+  const RANGES = { month: '本月', last: '上月', year: '今年', all: '全部', custom: '自訂' };
+  const range = { f: 'month', r: 'month' };
+  function bounds(p) {
+    const d = new Date(), y = d.getFullYear(), m = d.getMonth(), k = range[p];
+    if (k === 'month') return [ymd(new Date(y, m, 1)), ymd(new Date(y, m + 1, 0))];
+    if (k === 'last') return [ymd(new Date(y, m - 1, 1)), ymd(new Date(y, m, 0))];
+    if (k === 'year') return [`${y}-01-01`, `${y}-12-31`];
+    if (k === 'custom') return [$(p + 'From').value || '0000', $(p + 'To').value || '9999'];
+    return ['0000', '9999'];
+  }
+  for (const p of ['f', 'r']) {
+    $(p + 'Range').onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.v === 'custom' && range[p] !== 'custom') { const [x, y] = bounds(p); $(p + 'From').value = x.length > 4 ? x : `${new Date().getFullYear()}-01-01`; $(p + 'To').value = y.length > 4 ? y : today(); }
+      setRange(p, b.dataset.v); render();
+    };
+    $(p + 'From').onchange = $(p + 'To').onchange = () => render();
+  }
+  function setRange(p, v) { range[p] = v; $(p + 'Range').innerHTML = Object.entries(RANGES).map(([k, t]) => `<button type="button" class="chip" data-v="${k}" aria-pressed="${k === v}">${t}</button>`).join(''); $(p + 'Custom').hidden = v !== 'custom'; }
+  const within = (x, [a, b]) => x.date >= a && x.date <= b;
+  function totals(rs, ws) {
+    const inc = sum(rs.filter(r => r.type === '收入'), amtR), exp = sum(rs.filter(r => r.type !== '收入'), amtR), wage = sum(ws, amtW);
+    return { inc, exp, wage, net: inc - exp - wage };
+  }
+  const sumHtml = t => [['收入', t.inc, '--in'], ['資材支出', t.exp, '--out'], ['工資', t.wage, '--wage']].map(([a, b, c]) => `<div><i style="background:var(${c})"></i>${a}<b>${money(b)}</b></div>`).join('');
+
+  // ======================= 查帳 =======================
+  let fType = '', limit = 60;
+  $('fType').onclick = e => { const b = e.target.closest('button'); if (b) { fType = b.dataset.v; limit = 60; renderFind(); } };
+  $('fWord').oninput = $('fWho').onchange = $('fField').onchange = () => { limit = 60; renderFind(); };
+  $('fHot').onclick = e => { const b = e.target.closest('button'); if (b) { $('fWord').value = b.textContent; renderFind(); } };
+  $('fClear').onclick = () => { $('fWord').value = $('fWho').value = $('fField').value = ''; fType = ''; setRange('f', 'month'); renderFind(); };
+  function renderFind() {
+    press('fType', fType);
+    const b = bounds('f'), w = $('fWord').value.trim().toLowerCase(), who = $('fWho').value, fd = $('fField').value;
+    const hit = (...a) => !w || a.some(x => String(x || '').toLowerCase().includes(w));
+    const rs = fType === '點工' ? [] : db.records.filter(r => within(r, b) && (!fType || r.type === fType) && (!who || r.partner === who) && (!fd || r.field === fd) && hit(r.itemName, r.category, r.note));
+    const ws = fType && fType !== '點工' ? [] : db.logs.filter(x => within(x, b) && (!who || x.workerName === who) && (!fd || x.field === fd) && hit(x.taskDetail, x.workerName));
+    const cnt = {}; db.records.forEach(r => r.itemName && add(cnt, r.itemName, 1));
+    $('fHot').innerHTML = w ? '' : Object.entries(cnt).sort((x, y) => y[1] - x[1]).slice(0, 6).map(([x]) => `<button type="button" class="chip quick">${esc(x)}</button>`).join('');
+
+    const t = totals(rs, ws), all = rs.length + ws.length;
+    $('fCount').textContent = `找到 ${all} 筆，收入減支出`;
+    $('fNet').textContent = money(t.net); $('fNet').className = 'big num ' + (t.net < 0 ? 'out' : 'in');
+    $('fSum').innerHTML = sumHtml(t);
+    const fruit = {}, bought = {}, grp = {};
+    rs.forEach(r => {
+      const u = r.unit || '個'; if (r.type !== '收入') add(bought, u, n(r.qty)); else if (r.category === FRUIT) add(fruit, u, n(r.qty));
+      const o = grp[[r.type, nameOf(r), u].join('|')] ||= { name: nameOf(r), c: r.type === '收入' ? 'in' : 'out', u, q: 0, a: 0, k: 0 }; o.q += n(r.qty); o.a += amtR(r); o.k++;
+    });
+    ws.forEach(x => { const o = grp['w|' + x.workerName] ||= { name: x.workerName, c: 'wage', u: '小時', q: 0, a: 0, k: 0 }; o.q += n(x.hours); o.a += amtW(x); o.k++; });
+    $('fQty').innerHTML = [Object.keys(fruit).length ? `果實出貨：<b>${esc(units(fruit))}</b>` : '', (w || fType === '支出') && Object.keys(bought).length ? `買進數量：<b>${esc(units(bought))}</b>` : '', ws.length ? `總工時：<b>${r2(sum(ws, x => n(x.hours)))} 小時</b>` : ''].filter(Boolean).join('<br>');
+    $('fGroups').innerHTML = Object.values(grp).sort((x, y) => y.a - x.a).map(o => `<div class="line"><span>${esc(o.name)}<div class="small">${o.k} 筆，${r2(o.q).toLocaleString('en-US')} ${esc(o.u)}</div></span><span class="${o.c}">${money(o.a)}</span></div>`).join('');
+    $('fGroupBox').hidden = !all;
+
+    const list = [...rs.map((r, i) => ({ d: r.date, i, k: 'record', r })), ...ws.map((r, i) => ({ d: r.date, i, k: 'work', r }))].sort((x, y) => y.d.localeCompare(x.d) || y.i - x.i);
+    let day = '', h = '';
+    list.slice(0, limit).forEach(({ d, k, r }) => {
+      if (d !== day) { day = d; h += `<div class="day">${esc(dayText(d))}</div>`; }
+      const rec = k === 'record', inc = r.type === '收入', c = rec ? (inc ? 'in' : 'out') : 'wage';
+      h += `<button type="button" class="ent" data-k="${k}" data-id="${esc(r.id)}"><span><strong>${esc(rec ? nameOf(r) : r.workerName + '・' + (r.taskDetail || '點工'))}</strong><span class="small">${rec ? `${r2(r.qty)} ${esc(r.unit)}${n(r.price) ? ' × $' + esc(r.price) : ''}` : `${esc(r.hours)} 小時 × $${esc(r.hourlyWage)}`}・${esc(r.field)}${r.partner ? '・' + esc(r.partner) : ''}${r.note ? '・' + esc(r.note) : ''}</span></span>${rec && isPending(r) ? '<span class="tag" style="flex:none">等報價</span>' : `<b class="${c}">${inc ? '+' : '-'}${money(rec ? amtR(r) : amtW(r))}</b>`}${CHEV}</button>`;
+    });
+    if (list.length > limit) h += `<button type="button" class="btn ghost wide" id="more" style="margin-top:14px">再看 ${Math.min(60, list.length - limit)} 筆（還有 ${list.length - limit} 筆）</button>`;
+    $('fList').innerHTML = h || '<div class="empty">這個條件沒有資料，換個期間試試看</div>';
+  }
+  $('fList').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'more') { limit += 60; renderFind(); } else openEntry(b.dataset.k, b.dataset.id); };
+
+  // ======================= 報表 =======================
+  let pick = new Date().getMonth();
+  const monthsHtml = Array.from({ length: 12 }, (_, i) => `<span>${i + 1}</span>`).join('');
+  $('trendM').innerHTML = $('priceM').innerHTML = monthsHtml;
+  $('rYear').onchange = () => { pick = +$('rYear').value === new Date().getFullYear() ? new Date().getMonth() : 11; renderTrend(); };
+  $('rItem').onchange = () => renderPrice();
+  $('trend').onclick = e => { const b = e.target.closest('button'); if (b) { pick = +b.dataset.m; renderTrend(); $('trend').children[pick].focus({ preventScroll: true }); } };
+  $('rFields').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('fWord').value = $('fWho').value = ''; fType = ''; $('fField').value = b.dataset.v; $('fFrom').value = $('rFrom').value; $('fTo').value = $('rTo').value; setRange('f', range.r); go('find'); };
+
+  function renderReport() {
+    const b = bounds('r'), rs = db.records.filter(r => within(r, b)), ws = db.logs.filter(x => within(x, b)), t = totals(rs, ws);
+    $('rLabel').textContent = `${RANGES[range.r] === '自訂' ? '這段期間' : RANGES[range.r]}${t.net < 0 ? '虧損' : '賺了'}`;
+    $('rNet').textContent = money(t.net); $('rNet').className = 'big num ' + (t.net < 0 ? 'out' : 'in'); $('rSum').innerHTML = sumHtml(t);
+
+    const fs = [...new Set([...rs, ...ws].map(x => x.field || COMMON))].map(f => ({ f, ...totals(rs.filter(r => (r.field || COMMON) === f), ws.filter(x => (x.field || COMMON) === f)) })).sort((x, y) => (x.f === COMMON) - (y.f === COMMON) || y.net - x.net);
+    const max = Math.max(1, ...fs.map(x => Math.max(x.inc, x.exp + x.wage))), bar = (v, c) => v > 0 ? `<i style="width:${Math.max(.8, v / max * 100)}%;background:var(${c})"></i>` : '';
+    $('rFields').innerHTML = fs.map(x => `<button type="button" class="fieldrow" data-v="${esc(x.f)}"><span class="row between"><strong>${esc(x.f)}</strong><b class="${x.net < 0 ? 'out' : 'in'}">${x.net < 0 ? '虧 ' : '賺 '}${money(Math.abs(x.net))}</b></span><span class="bar">${bar(x.inc, '--in')}</span><span class="bar">${bar(x.exp, '--out')}${bar(x.wage, '--wage')}</span><span class="small" style="display:block;margin-top:6px">收入 ${money(x.inc)}，資材 ${money(x.exp)}，工資 ${money(x.wage)}</span></button>`).join('') || '<div class="empty">這段期間沒有資料</div>';
+    $('rFieldNote').textContent = fs.some(x => x.f === COMMON) ? '「通用田區」是沒有指定哪塊田的帳，沒有分攤到其他田區。' : '';
+
+    const cats = {}; rs.filter(r => r.type !== '收入').forEach(r => add(cats, r.category || '沒分類', amtR(r))); if (t.wage) cats['工資'] = t.wage;
+    const all = t.exp + t.wage, cs = Object.entries(cats).filter(x => x[1] > 0).sort((x, y) => y[1] - x[1]);
+    $('rCats').innerHTML = cs.map(([c, v]) => `<div style="padding:10px 0"><div class="row between"><span>${esc(c)}</span><b>${money(v)}<span class="small">　${Math.round(v / all * 100)}%</span></b></div><div class="bar"><i style="width:${v / cs[0][1] * 100}%;background:var(${c === '工資' ? '--wage' : '--out'})"></i></div></div>`).join('') || '<div class="empty">這段期間沒有支出</div>';
+
+    const cu = {}; rs.filter(r => r.type === '收入' && r.category === FRUIT).forEach(r => { const o = cu[r.partner || '沒有指定客戶'] ||= { q: {}, a: 0 }; add(o.q, r.unit || '斤', n(r.qty)); o.a += amtR(r); });
+    $('rCust').innerHTML = Object.entries(cu).sort((x, y) => y[1].a - x[1].a).map(([c, o]) => `<div class="line"><span>${esc(c)}<div class="small">${esc(units(o.q))}</div></span><span>${o.a ? money(o.a) : '等報價'}</span></div>`).join('') || '<div class="empty">這段期間沒有賣果實</div>';
+
+    const ys = [...new Set([new Date().getFullYear(), ...db.records.map(r => +r.date.slice(0, 4)), ...db.logs.map(x => +x.date.slice(0, 4))])].filter(y => y > 1900).sort((x, y) => y - x), cur = $('rYear').value;
+    $('rYear').innerHTML = ys.map(y => `<option value="${y}"${String(y) === cur ? ' selected' : ''}>${y}年</option>`).join('');
+    renderTrend();
+  }
+  function renderTrend() {
+    const y = $('rYear').value, m = Array.from({ length: 12 }, (_, i) => { const k = `${y}-${pad(i + 1)}`; return totals(db.records.filter(r => r.date.startsWith(k)), db.logs.filter(x => x.date.startsWith(k))); });
+    const max = Math.max(1, ...m.map(t => Math.max(t.inc, t.exp + t.wage))), h = v => v > 0 ? Math.max(1, v / max * 100) : 0;
+    $('trendMax').textContent = `最高線 ${money(max === 1 ? 0 : max)}`;
+    $('trend').innerHTML = m.map((t, i) => `<button type="button" data-m="${i}" aria-pressed="${i === pick}" aria-label="${i + 1}月，收入${money(t.inc)}，支出加工資${money(t.exp + t.wage)}"><i style="height:${h(t.inc)}%;background:var(--in)"></i><u>${t.wage > 0 ? `<i style="height:${h(t.wage)}%;background:var(--wage)"></i>` : ''}${t.exp > 0 ? `<i style="height:${h(t.exp)}%;background:var(--out)"></i>` : ''}</u></button>`).join('');
+    const t = m[pick];
+    $('trendRead').innerHTML = `<div class="small">${pick + 1}月${t.net < 0 ? '虧損' : '結餘'}（點長條看其他月份）</div><div class="big ${t.net < 0 ? 'out' : 'in'}">${money(t.net)}</div><div class="small">收入 ${money(t.inc)}，資材 ${money(t.exp)}，工資 ${money(t.wage)}</div>`;
+    $('trendT').innerHTML = m.map((x, i) => `<tr><td>${i + 1}月</td><td>${money(x.inc)}</td><td>${money(x.exp + x.wage)}</td><td class="${x.net < 0 ? 'out' : ''}">${money(x.net)}</td></tr>`).join('');
+
+    const it = {}; db.records.filter(r => r.date.startsWith(y) && r.type === '收入' && r.category === FRUIT && n(r.price)).forEach(r => add(it, JSON.stringify([nameOf(r), r.unit]), amtR(r)));
+    const ks = Object.entries(it).sort((a, b) => b[1] - a[1]).map(x => x[0]), cur = $('rItem').value;
+    $('rItem').innerHTML = ks.map(k => { const [a, u] = JSON.parse(k); return `<option value="${esc(k)}"${k === cur ? ' selected' : ''}>${esc(a)}（每${esc(u)}）</option>`; }).join('');
+    $('priceCard').hidden = !ks.length; if (ks.length) renderPrice();
+  }
+  function renderPrice() {
+    const y = $('rYear').value, [a, u] = JSON.parse($('rItem').value), rs = db.records.filter(r => r.date.startsWith(y) && r.type === '收入' && r.category === FRUIT && nameOf(r) === a && r.unit === u && n(r.price));
+    const p = Array.from({ length: 12 }, (_, i) => { const x = rs.filter(r => +r.date.slice(5, 7) === i + 1), q = sum(x, r => n(r.qty)); return q ? sum(x, amtR) / q : 0; }), max = Math.max(...p);
+    $('price').innerHTML = p.map((v, i) => `<button type="button" tabindex="-1" style="cursor:default" aria-label="${i + 1}月${v ? `平均 ${v.toFixed(1)} 元` : '沒有資料'}">${v ? `<em>${v >= 10 ? Math.round(v) : Math.round(v * 10) / 10}</em><i style="height:${v / max * 82}%;background:var(--in)"></i>` : ''}</button>`).join('');
+  }
+
+  // ======================= 畫面切換 =======================
+  function render() {
+    const d = new Date(), b = [ymd(new Date(d.getFullYear(), d.getMonth(), 1)), ymd(new Date(d.getFullYear(), d.getMonth() + 1, 0))];
+    const t = totals(db.records.filter(r => within(r, b)), db.logs.filter(x => within(x, b)));
+    $('monthLabel').textContent = `${d.getMonth() + 1}月結餘`;
+    if (loaded) { $('monthNet').textContent = money(t.net); $('monthSplit').textContent = `收入 ${money(t.inc)}，支出和工資 ${money(t.exp + t.wage)}`; }
+    const p = pendings().length; $('pendingBtn').hidden = !p; $('pendingBtn').innerHTML = `<span>${p} 筆在等盤商報價</span><span>補單價</span>`;
+    if (tab === 'find') renderFind();
+    if (tab === 'report') renderReport();
+  }
+  function go(t) {
+    tab = t; ['add', 'work', 'find', 'report'].forEach(x => { $('t-' + x).hidden = x !== t; });
+    $('nav').querySelectorAll('button').forEach(b => b.dataset.t === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+    $('monthBox').hidden = t !== 'add'; render(); scrollTo(0, 0);
+  }
+  $('nav').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.t); };
+  $('refresh').onclick = load;
+
+  $('aDate').value = $('wDate').value = today();
+  setRange('f', 'month'); setRange('r', 'year'); newItem(); setType('支出'); go('add');
+  load();
+  addEventListener('load', () => { if (!window.DEMO_API && typeof liff !== 'undefined') liff.init({ liffId: LIFF_ID }).catch(e => console.log('LIFF init error:', e)); });
+}
+</script>
 </body>
 </html>
