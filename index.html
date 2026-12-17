@@ -9,7 +9,7 @@
 /* 固定用淺色：在太陽下看得最清楚。綠＝收入、橘＝資材支出、藍＝工資 */
 :root{color-scheme:light;--deep:#12492f;--leaf:#0f7a4a;--leafbg:#e2f1e4;--bg:#eef4ea;--card:#fff;--ink:#17231b;--sub:#536057;--line:#d5dfd3;--in:#0f7a4a;--out:#f08a4b;--outink:#a83f12;--wage:#2b6cc4;--wageink:#1f549c;--warn:#ffd84d}
 *{box-sizing:border-box;min-width:0}
-html{height:100%}
+html{height:100%;scroll-padding-bottom:160px}
 body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
@@ -82,6 +82,7 @@ input::placeholder{color:#7c897f}
 .three{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sug{margin-top:8px}
+#addBtns{margin-top:18px;grid-template-columns:1.25fr 1fr;gap:8px}#addBtns .btn{padding:0 4px;font-size:16px;white-space:nowrap}
 .hint{font-size:15px;color:var(--sub);margin-top:6px}
 .submit{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:5;margin-top:14px;background:var(--deep);color:#fff;border-radius:16px;padding:10px 10px 10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 6px 18px rgba(10,40,25,.28)}
 .submit b{display:block;font-size:24px;line-height:1.15}.submit span{font-size:14px;color:#dcebdc}
@@ -107,9 +108,7 @@ input::placeholder{color:#7c897f}
         <select id="aPartner"></select>
       </div>
       <div id="items" style="margin-top:16px"></div>
-      <button type="button" class="btn ghost wide" id="addItem" style="margin-top:14px">＋再加一個品項</button>
-      <div class="row between"><label for="aField">田區</label><button type="button" class="link" data-new="field">＋新增田區</button></div>
-      <select id="aField"></select>
+      <div class="two" id="addBtns"><button type="button" class="btn ghost" id="addSame">＋同品項換田區</button><button type="button" class="btn ghost" id="addItem">＋別的品項</button></div>
       <label for="aNote">備註（可不填）</label>
       <input id="aNote" placeholder="例如：現金結清">
     </form>
@@ -136,7 +135,7 @@ input::placeholder{color:#7c897f}
   </section>
 
 <style>
-.range{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.range .chip{padding:6px 0;white-space:nowrap}
+.range{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}.range .chip{padding:6px 0;white-space:nowrap}
 .sum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
 .sum div{font-size:14px;color:var(--sub)}.sum b{display:block;font-size:18px;color:var(--ink);overflow-wrap:anywhere}
 .sum i,.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
@@ -170,6 +169,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
       <div class="hint" id="fQty"></div>
       <details id="fGroupBox"><summary>看各品項小計</summary><div id="fGroups" class="num"></div></details>
     </div>
+    <div class="card" id="fByField"><h2>各田區小計</h2><div id="fFields" class="num"></div></div>
     <div class="card"><h2>明細</h2><div class="small">點任何一筆，可以修改、複製或刪除</div><div id="fList" class="num"></div></div>
   </section>
 
@@ -243,7 +243,7 @@ nav svg{width:25px;height:25px}nav button[aria-current=page]{color:var(--leaf);b
   // ======================= 設定 =======================
   const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyd8t8QgF37UptoL06_sEY9CmJc5CbrynrWimh2Oa9RKklu9gf44xtXVvSIi_C5C12KTQ/exec";
   const LIFF_ID = "2010861312-e5Bjgf0m";
-  const NEED_VERSION = 2;
+  const NEED_VERSION = 3;
   const CATS = {
     "支出": ["肥料費", "農藥/資材費", "包材費", "種苗/資材", "設備維修/油錢", "雜項"],
     "收入": ["果實銷售", "政府補助/獎勵金", "其他收入"]
@@ -309,8 +309,8 @@ nav svg{width:25px;height:25px}nav button[aria-current=page]{color:var(--leaf);b
     try {
       const d = await api(null);
       Object.assign(db, { records: d.allRecords || [], logs: d.allWorkLogs || [], partners: d.partners || [], workers: d.workers || [], fields: [...new Set([COMMON, ...(d.fields || [])])] });
-      loaded = true;
-      if (n(d.version) < NEED_VERSION) banner('後台還是舊版程式，修改和刪除不能使用。請把新的 Code.gs 貼上，並部署成「新版本」。');
+      loaded = true; db.version = n(d.version);
+      if (n(d.version) < NEED_VERSION) banner('後台還是舊版程式，部分功能不能使用。請把新的 Code.gs 貼上，並部署成「新版本」。');
       else banner('');
       fillLists(); render();
     } catch (e) {
@@ -363,7 +363,7 @@ nav svg{width:25px;height:25px}nav button[aria-current=page]{color:var(--leaf);b
   function fillLists() {
     const keep = id => $(id).value;
     $('aPartner').innerHTML = opts(names('partners'), keep('aPartner'), '沒有指定');
-    $('aField').innerHTML = opts(db.fields, keep('aField') || (db.fields.includes(remember('field')) ? remember('field') : COMMON));
+    document.querySelectorAll('#items [data-f=field]').forEach(s => { s.innerHTML = opts(db.fields, s.dataset.auto && db.fields.includes(remember('field')) ? remember('field') : s.value || COMMON); });
     $('wField').innerHTML = opts(db.fields, keep('wField') || (db.fields.includes(remember('wfield')) ? remember('wfield') : COMMON));
     const who = [...new Set([...names('partners'), ...names('workers'), ...db.records.map(r => r.partner), ...db.logs.map(w => w.workerName)].filter(Boolean))];
     $('fWho').innerHTML = opts(who, keep('fWho'), '全部');
@@ -395,7 +395,9 @@ nav svg{width:25px;height:25px}nav button[aria-current=page]{color:var(--leaf);b
       <input id="n${k}" data-f="itemName" placeholder="打字或點下面的常用品項" value="${esc(v.itemName || '')}"><div class="chips sug"></div>
       <div class="three"><div><label for="q${k}">數量</label><input id="q${k}" data-f="qty" type="number" inputmode="decimal" min="0" step="any" value="${esc(v.qty ?? 1)}"></div>
       <div><label for="u${k}">單位</label><select id="u${k}" data-f="unit">${opts(UNITS, v.unit || UNITS[0])}</select></div>
-      <div><label for="p${k}">單價</label><input id="p${k}" data-f="price" type="number" inputmode="decimal" min="0" step="any" value="${esc(v.price || '')}"></div></div><div class="hint" data-hint></div>`;
+      <div><label for="p${k}">單價</label><input id="p${k}" data-f="price" type="number" inputmode="decimal" min="0" step="any" value="${esc(v.price || '')}"></div></div><div class="hint" data-hint></div>
+      <div class="row between"><label for="f${k}">田區</label><button type="button" class="link" data-new="field">＋新增田區</button></div><select id="f${k}" data-f="field">${opts(db.fields.length ? db.fields : [COMMON], v.field || (db.fields.includes(remember('field')) ? remember('field') : COMMON))}</select>`;
+    if (!v.field) g(d, 'field').dataset.auto = 1; // 還沒手動選過，名單載入後可套用上次的田區
     $('items').append(d); suggest(d); marks(); total(); return d;
   }
   const g = (d, f) => d.querySelector(`[data-f=${f}]`);
@@ -428,7 +430,7 @@ nav svg{width:25px;height:25px}nav button[aria-current=page]{color:var(--leaf);b
     if (aCat === FRUIT && !n(g(d, 'price').value)) box.insertAdjacentHTML('beforeend', `<div style="margin-top:6px">盤商還沒報價就先空著，之後再補。</div>`);
   }
   function setUnit(d, u) { const s = g(d, 'unit'); if (u && ![...s.options].some(o => o.value === u)) s.add(new Option(u, u)); if (u) s.value = u; }
-  $('items').addEventListener('input', e => { const d = e.target.closest('.item'); if (e.target.dataset.f !== 'qty') suggest(d); total(); });
+  $('items').addEventListener('input', e => { const d = e.target.closest('.item'); if (e.target.dataset.f === 'field') delete e.target.dataset.auto; else if (e.target.dataset.f !== 'qty') suggest(d); total(); });
   $('items').addEventListener('click', e => {
     const b = e.target.closest('button'), d = e.target.closest('.item'); if (!b) return;
     if (b.dataset.del !== undefined) { d.remove(); marks(); }
@@ -443,8 +445,17 @@ nav svg{width:25px;height:25px}nav button[aria-current=page]{color:var(--leaf);b
     if (b.dataset.last) { g(d, 'price').value = b.dataset.last; setUnit(d, b.dataset.unit); suggest(d); }
     total();
   });
-  $('addItem').onclick = () => g(newItem(), 'itemName').focus();
-  const readItems = () => [...$('items').children].map(d => ({ itemName: g(d, 'itemName').value.trim(), qty: n(g(d, 'qty').value), unit: g(d, 'unit').value, price: n(g(d, 'price').value) }));
+  const lastItem = () => $('items').lastElementChild;
+  $('addItem').onclick = () => g(newItem({ field: g(lastItem(), 'field').value }), 'itemName').focus();
+  // 同一種果實、不同塊田：帶入品項、單位、單價，數量留空，田區換到還沒用過的那塊
+  $('addSame').onclick = () => {
+    const p = lastItem(), name = g(p, 'itemName').value.trim();
+    if (!name) { tell('還差一點', '先填好上面的品項，再按這裡加另一塊田。'); return; }
+    const used = readItems().filter(i => i.itemName === name).map(i => i.field), free = db.fields.filter(f => !used.includes(f));
+    const d = newItem({ itemName: name, qty: '', unit: g(p, 'unit').value, price: g(p, 'price').value, field: free.find(f => f !== COMMON) || free[0] || COMMON });
+    g(d, 'qty').focus();
+  };
+  const readItems = () => [...$('items').children].map(d => ({ itemName: g(d, 'itemName').value.trim(), qty: n(g(d, 'qty').value), unit: g(d, 'unit').value, price: n(g(d, 'price').value), field: g(d, 'field').value || COMMON }));
   function total() { const t = sum(readItems(), i => Math.round(i.qty * i.price)); $('aTotal').textContent = money(t); return t; }
   function resetAdd() { $('items').innerHTML = ''; $('aNote').value = ''; newItem(); }
 
@@ -454,9 +465,10 @@ nav svg{width:25px;height:25px}nav button[aria-current=page]{color:var(--leaf);b
     if (!$('aDate').value) return tell('還差一點', '請選日期。');
     if (items.some(i => i.qty <= 0)) return tell('還差一點', '數量要大於 0。');
     if (items.some(i => i.price < 0)) return tell('還差一點', '單價不能是負的。');
+    if (new Set(items.map(i => i.field)).size > 1 && db.version < 3) return tell('後台要先更新', '一次記多塊田需要新版的 Code.gs。更新前，請一塊田記一次。');
     const zero = items.filter(i => !i.price);
     if (zero.length && aCat !== FRUIT && !await ask('有品項沒填單價', `「${zero.map(i => i.itemName || aCat).join('、')}」會記成 0 元，確定嗎？`, '照樣記')) return;
-    const body = withId({ action: 'addRecord', date: $('aDate').value, type: aType, partner: aType === '收入' ? $('aPartner').value : '', category: aCat, field: $('aField').value || COMMON, note: $('aNote').value.trim(), items });
+    const body = withId({ action: 'addRecord', date: $('aDate').value, type: aType, partner: aType === '收入' ? $('aPartner').value : '', category: aCat, field: items[0].field, note: $('aNote').value.trim(), items });
     busy(btn, async () => {
       const d = await api(body); lastTry = { key: '', id: '' };
       put('record', d.records || []); remember('field', body.field);
@@ -526,7 +538,7 @@ nav svg{width:25px;height:25px}nav button[aria-current=page]{color:var(--leaf);b
   function copyEntry(kind, r) {
     if (kind === 'record') {
       go('add'); setType(r.type === '收入' ? '收入' : '支出', r.category); $('aDate').value = today();
-      $('aPartner').innerHTML = opts(names('partners'), r.partner, '沒有指定'); $('aField').innerHTML = opts(db.fields, r.field);
+      $('aPartner').innerHTML = opts(names('partners'), r.partner, '沒有指定');
       $('items').innerHTML = ''; newItem(r); $('aNote').value = '';
     } else {
       go('work'); wName = r.workerName; workerChips(); $('wDate').value = today(); $('wHours').value = r.hours; $('wWage').value = r.hourlyWage; $('wTask').value = r.taskDetail; $('wField').innerHTML = opts(db.fields, r.field); wTotal();
@@ -577,6 +589,7 @@ nav svg{width:25px;height:25px}nav button[aria-current=page]{color:var(--leaf);b
   // ======================= 新增名單 =======================
   document.addEventListener('click', e => {
     const kind = e.target.dataset && e.target.dataset.new; if (!kind) return;
+    const from = e.target.closest('.item');
     const c = { partner: ['新增客戶', '客戶名稱', '例如：合作社'], worker: ['新增工人', '工人姓名', '例如：阿豪'], field: ['新增田區', '田區名稱', '例如：A1 網室'] }[kind];
     const m = sheet(c[0], `<label for="nName">${c[1]}</label><input id="nName" placeholder="${c[2]}">` +
       (kind === 'worker' ? '<label for="nWage">平常時薪</label><input id="nWage" type="number" inputmode="decimal" min="0" value="200">' : '') +
@@ -587,7 +600,7 @@ nav svg{width:25px;height:25px}nav button[aria-current=page]{color:var(--leaf);b
       busy(ev.currentTarget, async () => {
         if (kind === 'partner') { const category = $('nCat').value; await api({ action: 'addPartner', partnerName: name, category }); db.partners.push({ name, category }); fillLists(); $('aPartner').value = name; }
         if (kind === 'worker') { const w = n($('nWage').value) || 200; await api({ action: 'addWorker', workerName: name, defaultWage: w }); db.workers.push({ name, defaultWage: w }); wName = name; $('wWage').value = w; fillLists(); wTotal(); }
-        if (kind === 'field') { await api({ action: 'addField', fieldName: name }); db.fields.push(name); fillLists(); $(tab === 'work' ? 'wField' : 'aField').value = name; }
+        if (kind === 'field') { await api({ action: 'addField', fieldName: name }); db.fields.push(name); const s = tab === 'work' ? $('wField') : g(from, 'field'); delete s.dataset.auto; fillLists(); s.value = name; }
         m.locked = false; m.close(); toast('已新增「' + name + '」');
       }, m);
     };
@@ -595,10 +608,11 @@ nav svg{width:25px;height:25px}nav button[aria-current=page]{color:var(--leaf);b
   });
 
   // ======================= 期間 =======================
-  const RANGES = { month: '本月', last: '上月', year: '今年', all: '全部', custom: '自訂' };
+  const RANGES = { day: '今天', month: '本月', last: '上月', year: '今年', all: '全部', custom: '自訂' };
   const range = { f: 'month', r: 'month' };
   function bounds(p) {
     const d = new Date(), y = d.getFullYear(), m = d.getMonth(), k = range[p];
+    if (k === 'day') return [today(), today()];
     if (k === 'month') return [ymd(new Date(y, m, 1)), ymd(new Date(y, m + 1, 0))];
     if (k === 'last') return [ymd(new Date(y, m - 1, 1)), ymd(new Date(y, m, 0))];
     if (k === 'year') return [`${y}-01-01`, `${y}-12-31`];
@@ -613,7 +627,7 @@ nav svg{width:25px;height:25px}nav button[aria-current=page]{color:var(--leaf);b
     };
     $(p + 'From').onchange = $(p + 'To').onchange = () => render();
   }
-  function setRange(p, v) { range[p] = v; $(p + 'Range').innerHTML = Object.entries(RANGES).map(([k, t]) => `<button type="button" class="chip" data-v="${k}" aria-pressed="${k === v}">${t}</button>`).join(''); $(p + 'Custom').hidden = v !== 'custom'; }
+  function setRange(p, v) { range[p] = v; $(p + 'Range').innerHTML = Object.entries(RANGES).filter(([k]) => p === 'f' || k !== 'day').map(([k, t]) => `<button type="button" class="chip" data-v="${k}" aria-pressed="${k === v}">${t}</button>`).join(''); $(p + 'Custom').hidden = v !== 'custom'; }
   const within = (x, [a, b]) => x.date >= a && x.date <= b;
   function totals(rs, ws) {
     const inc = sum(rs.filter(r => r.type === '收入'), amtR), exp = sum(rs.filter(r => r.type !== '收入'), amtR), wage = sum(ws, amtW);
@@ -649,6 +663,19 @@ nav svg{width:25px;height:25px}nav button[aria-current=page]{color:var(--leaf);b
     $('fQty').innerHTML = [Object.keys(fruit).length ? `果實出貨：<b>${esc(units(fruit))}</b>` : '', (w || fType === '支出') && Object.keys(bought).length ? `買進數量：<b>${esc(units(bought))}</b>` : '', ws.length ? `總工時：<b>${r2(sum(ws, x => n(x.hours)))} 小時</b>` : ''].filter(Boolean).join('<br>');
     $('fGroups').innerHTML = Object.values(grp).sort((x, y) => y.a - x.a).map(o => `<div class="line"><span>${esc(o.name)}<div class="small">${o.k} 筆，${r2(o.q).toLocaleString('en-US')} ${esc(o.u)}</div></span><span class="${o.c}">${money(o.a)}</span></div>`).join('');
     $('fGroupBox').hidden = !all;
+    const fs = {}, slot = f => fs[f || COMMON] ||= { net: 0, wait: 0, items: {}, exp: 0, wage: 0, hrs: 0 };
+    rs.forEach(r => {
+      const o = slot(r.field), inc = r.type === '收入', a = amtR(r); o.net += inc ? a : -a;
+      if (!inc && !w) { o.exp += a; return; } // 沒有搜尋品項時，資材只列總額
+      const u = r.unit || '個', x = o.items[[r.type, nameOf(r), u].join('|')] ||= { name: nameOf(r), u, q: 0, a: 0, wait: 0, inc };
+      x.q += n(r.qty); x.a += a; if (isPending(r)) { x.wait++; o.wait++; }
+    });
+    ws.forEach(x => { const o = slot(x.field); o.net -= amtW(x); o.wage += amtW(x); o.hrs += n(x.hours); });
+    const ln = (a, b) => `<div class="row between"><span>${a}</span><span>${b}</span></div>`;
+    $('fByField').hidden = !all || !!fd;
+    $('fFields').innerHTML = Object.entries(fs).sort((x, y) => y[1].net - x[1].net).map(([f, o]) => `<div class="cust"><div class="row between"><strong>${esc(f)}</strong><b class="${o.net < 0 ? 'out' : 'in'}">${o.net || !o.wait ? money(o.net) : '等報價'}</b></div>`
+      + Object.values(o.items).sort((x, y) => y.a - x.a || y.q - x.q).map(x => ln(`${esc(x.name)}　${r2(x.q).toLocaleString('en-US')} ${esc(x.u)}${x.wait ? ` <span class="tag">${x.wait} 筆等報價</span>` : ''}`, x.a ? money(x.inc ? x.a : -x.a) : '')).join('')
+      + (o.exp ? ln('資材支出', money(-o.exp)) : '') + (o.wage ? ln(`工資　${r2(o.hrs)} 小時`, money(-o.wage)) : '') + '</div>').join('');
 
     const list = [...rs.map((r, i) => ({ d: r.date, i, k: 'record', r })), ...ws.map((r, i) => ({ d: r.date, i, k: 'work', r }))].sort((x, y) => y.d.localeCompare(x.d) || y.i - x.i);
     let day = '', h = '';
