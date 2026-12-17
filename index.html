@@ -188,6 +188,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 .months{display:flex;font-size:13px;color:var(--sub)}.months span{flex:1;text-align:center}
 .price{height:140px}.price button{flex-direction:column;align-items:center;justify-content:flex-end;gap:2px}.price i{width:60%;max-width:22px}.price em{font:700 13px/1.2 inherit;font-style:normal;font-size:13px}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:right;padding:7px 2px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+.cust{padding:12px 0;border-bottom:1px solid var(--line)}.cust>.row+.row{margin-top:6px;font-size:16px;color:var(--sub)}.cust>.row>:last-child{flex:none}.cust>.row:first-child{font-size:18px}.cust .tag{color:var(--ink);white-space:nowrap}
 .head select{width:auto;height:44px}
 </style>
   <!-- 報表 -->
@@ -210,7 +211,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:right;
     </div>
     <div class="card" id="priceCard"><h2>每月平均賣價</h2><label for="rItem" style="margin-top:10px">果實與單位</label><select id="rItem"></select><div class="plot price num" id="price"></div><div class="months" id="priceM"></div><div class="hint">總金額除以總數量，還沒報價的不算。</div></div>
     <div class="card"><h2>錢花在哪裡</h2><div id="rCats" class="num"></div></div>
-    <div class="card"><h2>各客戶出貨量</h2><div id="rCust" class="num"></div></div>
+    <div class="card"><h2>各客戶出貨量</h2><div id="rCust" class="num"></div><div class="hint" id="rCustNote"></div></div>
   </section>
 </main>
 
@@ -684,8 +685,14 @@ nav svg{width:25px;height:25px}nav button[aria-current=page]{color:var(--leaf);b
     const all = t.exp + t.wage, cs = Object.entries(cats).filter(x => x[1] > 0).sort((x, y) => y[1] - x[1]);
     $('rCats').innerHTML = cs.map(([c, v]) => `<div style="padding:10px 0"><div class="row between"><span>${esc(c)}</span><b>${money(v)}<span class="small">　${Math.round(v / all * 100)}%</span></b></div><div class="bar"><i style="width:${v / cs[0][1] * 100}%;background:var(${c === '工資' ? '--wage' : '--out'})"></i></div></div>`).join('') || '<div class="empty">這段期間沒有支出</div>';
 
-    const cu = {}; rs.filter(r => r.type === '收入' && r.category === FRUIT).forEach(r => { const o = cu[r.partner || '沒有指定客戶'] ||= { q: {}, a: 0 }; add(o.q, r.unit || '斤', n(r.qty)); o.a += amtR(r); });
-    $('rCust').innerHTML = Object.entries(cu).sort((x, y) => y[1].a - x[1].a).map(([c, o]) => `<div class="line"><span>${esc(c)}<div class="small">${esc(units(o.q))}</div></span><span>${o.a ? money(o.a) : '等報價'}</span></div>`).join('') || '<div class="empty">這段期間沒有賣果實</div>';
+    // 各客戶出貨量：客戶 → 品項＋單位，等報價的只算數量並標出筆數
+    const cu = {}; rs.filter(r => r.type === '收入' && r.category === FRUIT).forEach(r => {
+      const o = cu[r.partner || '沒有指定客戶'] ||= { a: 0, wait: 0, items: {} }, u = r.unit || '斤';
+      const x = o.items[JSON.stringify([nameOf(r), u])] ||= { name: nameOf(r), u, q: 0, a: 0, wait: 0 };
+      x.q += n(r.qty); x.a += amtR(r); o.a += amtR(r); if (isPending(r)) { x.wait++; o.wait++; }
+    });
+    $('rCust').innerHTML = Object.entries(cu).sort((x, y) => y[1].a - x[1].a).map(([c, o]) => `<div class="cust"><div class="row between"><strong>${esc(c)}</strong><b>${o.a ? money(o.a) : '等報價'}</b></div>${Object.values(o.items).sort((x, y) => y.a - x.a || y.q - x.q).map(x => `<div class="row between"><span>${esc(x.name)}　${r2(x.q).toLocaleString('en-US')} ${esc(x.u)}${x.wait ? ` <span class="tag">${x.wait} 筆等報價</span>` : ''}</span><span>${x.a ? money(x.a) : ''}</span></div>`).join('')}</div>`).join('') || '<div class="empty">這段期間沒有賣果實</div>';
+    $('rCustNote').textContent = Object.values(cu).some(o => o.wait) ? '等報價的只算數量，補單價後才會加進金額。' : '';
 
     const ys = [...new Set([new Date().getFullYear(), ...db.records.map(r => +r.date.slice(0, 4)), ...db.logs.map(x => +x.date.slice(0, 4))])].filter(y => y > 1900).sort((x, y) => y - x), cur = $('rYear').value;
     $('rYear').innerHTML = ys.map(y => `<option value="${y}"${String(y) === cur ? ' selected' : ''}>${y}年</option>`).join('');
